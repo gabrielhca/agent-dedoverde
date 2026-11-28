@@ -11,8 +11,9 @@ Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computa
 Os notebooks rodam no **Google Colab**. A primeira célula de cada um clona este repositório e instala as bibliotecas. Abra-os nesta ordem:
 
 1. `notebooks/01_modelagem.ipynb`: o simulador (parâmetros, clima, ambiente) e as linhas de base (aleatória e termostato).
-2. `notebooks/02_dqn.ipynb`: treino do DQN, curva de aprendizado, comparação com as linhas de base e o episódio de seca. Salva e carrega o modelo no Google Drive (`MyDrive/dedoverde/1000k_s4242`). Se o modelo já estiver lá, ele é carregado em vez de treinar de novo.
+2. `notebooks/dqn/02_dqn.ipynb`: treino do DQN, curva de aprendizado, comparação com as linhas de base e o episódio de seca. Salva e carrega o modelo no Google Drive (`MyDrive/dedoverde/1000k_s4242`). Se o modelo já estiver lá, ele é carregado em vez de treinar de novo.
 3. `notebooks/03_visualizacao.ipynb`: gera o episódio de seca hora a hora e monta a página animada.
+4. `notebooks/ppo/04_ppo.ipynb`: PPO escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Roda primeiro um teste rápido (20 480 passos) e depois o treino de 1 milhão de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo_1000k_s4242` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
 
 Para gerar o episódio e a página na sua máquina (em CPU, sem GPU):
 
@@ -32,9 +33,12 @@ Para ver a página localmente, abra `docs/estufa/index.html` no navegador.
 agent-dedoverde/
 ├── estufa.py                  # ambiente EstufaEnv, clima e políticas de base (importado pelos notebooks)
 ├── notebooks/
-│   ├── 01_modelagem.ipynb
-│   ├── 02_dqn.ipynb
-│   └── 03_visualizacao.ipynb
+│   ├── 01_modelagem.ipynb     # simulador e linhas de base
+│   ├── 03_visualizacao.ipynb  # episódio de seca e página animada
+│   ├── dqn/
+│   │   └── 02_dqn.ipynb
+│   └── ppo/
+│       └── 04_ppo.ipynb
 ├── scripts/
 │   ├── gerar_episodios.py     # roda o episódio de seca com termostato e DQN e grava o JSON
 │   └── montar_pagina.py       # põe o JSON dentro do modelo da página
