@@ -1,0 +1,21 @@
+{
+  "n_envs": 8,
+  "n_passos": 256,
+  "lr": 0.00025,
+  "anneal_lr": true,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "K": 4,
+  "n_minilotes": 4,
+  "eps_clip": 0.2,
+  "clip_vloss": true,
+  "c1": 0.5,
+  "c2": 0.01,
+  "max_grad_norm": 0.5,
+  "norm_adv": true,
+  "escala_r": 0.01,
+  "modo_vantagem": "gae",
+  "total_passos": 1000000,
+  "seed": 4242,
+  "minutos": 3.2840511322021486
+}
