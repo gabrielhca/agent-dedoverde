@@ -31,6 +31,7 @@ Abra os notebooks nesta ordem:
 4. `notebooks/ppo/04_ppo_v1.ipynb`: PPO da versão 1, escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Roda primeiro um teste rápido (20 480 passos) e depois o treino de 1 milhão de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo_1000k_s4242` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
 5. `notebooks/dqn/02_dqn_v2.ipynb`: DQN da versão 2, com os mesmos hiperparâmetros da v1 exceto γ = 0,999. Salva no Drive em `MyDrive/dedoverde/v2/dqn_1000k_s4242`.
 6. `notebooks/ppo/04_ppo_v2.ipynb`: PPO da versão 2 (γ = 0,999, recompensa × 0,002). Salva no Drive em `MyDrive/dedoverde/v2/ppo_1000k_s4242` e compara com o DQN v2, por isso rode o `02_dqn_v2` antes.
+7. `notebooks/ppo/04_ppo_v2_fatorado.ipynb`: o PPO da versão 2 com ator fatorado. O ambiente e os hiperparâmetros são os mesmos do `04_ppo_v2`; só o ator muda: em vez de 36 saídas, quatro distribuições (irriga milho, irriga caupi, aquecimento, ventilação), e a política gulosa pega o argmax de cada uma. Salva no Drive em `MyDrive/dedoverde/v2/ppo_fatorado_1000k_s4242` e compara com o DQN v2 e com o PPO v2 não fatorado, por isso rode o `02_dqn_v2` e o `04_ppo_v2` antes.
 
 Os notebooks da versão 2 medem também a **colheita**: média entre as culturas de (viva no dia 30) × (conforto médio no mês), de 0 a 1.
 
@@ -61,7 +62,8 @@ agent-dedoverde/
 │   │   └── 02_dqn_v2.ipynb
 │   └── ppo/
 │       ├── 04_ppo_v1.ipynb
-│       └── 04_ppo_v2.ipynb
+│       ├── 04_ppo_v2.ipynb
+│       └── 04_ppo_v2_fatorado.ipynb   # PPO v2 com ator fatorado (4 cabeças)
 ├── scripts/
 │   ├── gerar_episodios.py     # roda o episódio de seca com termostato e DQN e grava o JSON
 │   ├── montar_pagina.py       # põe o JSON dentro do modelo da página
@@ -69,7 +71,7 @@ agent-dedoverde/
 ├── resultados/
 │   ├── 1000k_s4242/           # DQN v1: 1 milhão de passos, semente 4242
 │   ├── ppo_1000k_s4242/       # PPO v1
-│   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo_1000k_s4242/), depois do treino
+│   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo_1000k_s4242/, ppo_fatorado_1000k_s4242/)
 │   └── episodios/             # episódio de seca hora a hora (JSON)
 ├── web/
 │   └── estufa_modelo.html     # modelo da página, com o marcador __DADOS__
