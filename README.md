@@ -4,7 +4,7 @@ Uma estufa com dois canteiros (milho e feijão), simulada como ambiente Gymnasiu
 
 Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computação, UFU).
 
-**Página animada do episódio de seca:** https://gabrielhca.github.io/agent-dedoverde/estufa/
+**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três climas de teste (seca, médio e chuvoso), com as regras fixas, os agentes da versão 1 (DQN, PPO) e os da versão 2 (DQN, PPO, PPO fatorado; os PPO guloso e sorteando), hora a hora, e uma tabela com todos os experimentos.
 
 ## Como rodar
 
@@ -43,7 +43,7 @@ Para gerar o episódio e a página na sua máquina (em CPU, sem GPU):
 uv venv
 uv pip install torch --index-url https://download.pytorch.org/whl/cpu
 uv pip install gymnasium stable-baselines3 matplotlib
-uv run python scripts/gerar_episodios.py   # -> resultados/episodios/episodio_1.json
+uv run python scripts/gerar_episodios.py   # -> resultados/episodios/episodios.json (uns minutos: roda também os 100 climas de teste)
 uv run python scripts/montar_pagina.py     # -> docs/estufa/index.html
 ```
 
@@ -65,14 +65,14 @@ agent-dedoverde/
 │       ├── 04_ppo_v2.ipynb
 │       └── 04_ppo_v2_fatorado.ipynb   # PPO v2 com ator fatorado (4 cabeças)
 ├── scripts/
-│   ├── gerar_episodios.py     # roda o episódio de seca com termostato e DQN e grava o JSON
+│   ├── gerar_episodios.py     # roda 3 climas (1 seca, 22 médio, 36 chuvoso) com todas as políticas e grava o JSON
 │   ├── montar_pagina.py       # põe o JSON dentro do modelo da página
 │   └── medir_recompensas.py   # estudo das recompensas candidatas (origem da versão 2)
 ├── resultados/
 │   ├── 1000k_s4242/           # DQN v1: 1 milhão de passos, semente 4242
 │   ├── ppo_1000k_s4242/       # PPO v1
 │   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo_1000k_s4242/, ppo_fatorado_1000k_s4242/)
-│   └── episodios/             # episódio de seca hora a hora (JSON)
+│   └── episodios/             # os 3 climas hora a hora, todas as políticas (JSON)
 ├── web/
 │   └── estufa_modelo.html     # modelo da página, com o marcador __DADOS__
 └── docs/

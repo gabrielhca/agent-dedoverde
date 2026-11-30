@@ -1,7 +1,7 @@
 """Monta a página animada da estufa a partir do modelo e do episódio gerado.
 
 Lê web/estufa_modelo.html, troca o marcador __DADOS__ pelo conteúdo de
-resultados/episodios/episodio_1.json e grava docs/estufa/index.html.
+resultados/episodios/episodios.json e grava docs/estufa/index.html.
 O resultado é um arquivo único, que abre direto no navegador.
 
 Uso (na raiz do repositório, depois de scripts/gerar_episodios.py):
@@ -13,7 +13,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ARQ_MODELO = RAIZ / "web" / "estufa_modelo.html"
-ARQ_DADOS = RAIZ / "resultados" / "episodios" / "episodio_1.json"
+ARQ_DADOS = RAIZ / "resultados" / "episodios" / "episodios.json"
 ARQ_SAIDA = RAIZ / "docs" / "estufa" / "index.html"
 MARCADOR = "__DADOS__"
 

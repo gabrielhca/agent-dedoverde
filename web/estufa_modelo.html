@@ -3,133 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estufa Dedo Verde</title>
+<title>Estufa Inteligente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: didático e calmo, um caderno de laboratório que roda sozinho
-   IDEA: corte lateral da estufa, como num painel de supervisão
-   PICTURE: a estufa com céu, dois canteiros, tanque, aquecedor e ventilador mudando hora a hora
-   COLOUR and TYPE: céu azul, terra marrom, água azul, verde só para as plantas; Outfit + Source Sans 3
-   LAYOUT: cena grande à esquerda, legenda do que acontece à direita; linha do tempo embaixo */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f7f2,#0d1311);--ink:light-dark(#17221d,#e3ebe7);--mut:light-dark(#596862,#96a79f);
-  --card:light-dark(#ffffff,#151f1b);--chip:light-dark(#edf2eb,#1d2924);--line:light-dark(#dde5dc,#28352f);
-  --sombra:light-dark(rgba(22,52,36,.07),rgba(0,0,0,.32));--marca:light-dark(#2d7a4b,#5bbf82);--marca-ink:light-dark(#ffffff,#0d1311);
-  --qbar:light-dark(#c4cfc9,#3a4843);--agua:#2f6fb3;--verde:#2f8a4a;--alerta:#c4572b;--frio:#3d7fc4}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Painel de supervisão escuro: a estufa no centro, leituras dos sensores à esquerda,
+   o que acontece (e o que a rede pensa) à direita, atuadores embaixo da cena,
+   e o episódio inteiro numa linha do tempo.
+   Escolhe-se o clima (ruim, médio, otimista) e a política (regras fixas, versão 1, versão 2). */
+:root{color-scheme:dark;
+  --bg:#0b1310;--bg2:#0f1915;--card:#131e1a;--card2:#18251f;--line:#24332c;--ink:#e6eee9;--mut:#8ea39a;--mut2:#5f746b;
+  --verde:#5bbf82;--verde-esc:#2f7a4f;--milho:#e3a53a;--feijao:#6cc48a;--agua:#4b9fe6;--fogo:#ec7a3c;--alerta:#e0603a;--sombra:rgba(0,0,0,.35);
+  --v1:#b39ddb;--v2:#4fc3c9;--regra:#c9b37a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.015em}h2{font-size:20px;margin-bottom:10px;letter-spacing:-.005em}
-.band{padding:clamp(20px,3vw,44px) max(3vw,16px);max-width:1480px;margin:0 auto}
-.sub{color:var(--mut);margin:8px 0 0;max-width:70ch;font-size:17px}
-button,.file{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
-button:hover{border-color:var(--mut)}
-button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--agua);outline-offset:2px}
-.file{display:inline-flex;align-items:center;gap:6px}.file input{position:absolute;opacity:0;width:1px;height:1px}
-.eps{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:20px 0 0;background:var(--chip);border:1px solid var(--line);border-radius:14px}
-.eps button{border:0;background:transparent;color:var(--mut);min-height:40px;padding:0 20px;border-radius:10px}
-.eps button:hover{color:var(--ink)}
-.eps button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px var(--sombra),0 2px 10px var(--sombra)}
-.eps button[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--marca);margin-right:8px;vertical-align:1px}
-.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:20px}
-.card,.scene{border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px var(--sombra),0 10px 30px -12px var(--sombra)}
-.card{background:var(--card)}
-.scene{overflow:hidden;background:#9fd3f0}
-.scene svg{display:block;width:100%;height:auto}
-.panel{padding:20px 22px}
-.when{font:700 26px Outfit,sans-serif;letter-spacing:-.01em}
-.desc{color:var(--mut);font-size:15px;margin:4px 0 14px}
-.cap{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.cap li{padding-left:14px;border-left:3px solid var(--line)}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#173024 0%,transparent 60%),var(--bg);color:var(--ink);
+  font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,2.4vw,32px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px var(--sombra)}
+
+/* topo: folhas + título; embaixo, o clima */
+header{margin-bottom:16px}
+.marca{display:flex;align-items:center;gap:12px}
+.marca svg{flex:none}
+.climarow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
+h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
+.sub{color:var(--mut);margin:4px 0 0;font-size:16px;max-width:80ch}
+.fatos{display:flex;flex-wrap:wrap;gap:6px}
+.fatos span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
+.fatos b{color:var(--ink);font-weight:600}
+
+/* barra de escolhas: clima, política, modo do PPO */
+.barra{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 14px;padding:8px 14px;margin-bottom:18px;border-radius:18px}
+.campo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.barra .seg{padding:2px}.barra .seg button{min-height:30px}
+.rot{font:600 12px "Source Sans 3",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);white-space:nowrap}
+.seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.seg button{flex:none;font:600 14.5px "Source Sans 3",sans-serif;border:0;background:transparent;color:var(--mut);min-height:36px;padding:0 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.seg button:hover:not(:disabled){color:var(--ink)}
+.seg button[aria-pressed=true]{background:#1d3a2b;color:var(--ink);box-shadow:0 0 0 1px #2f5a42 inset}
+.seg button:disabled{opacity:.35;cursor:default}
+.seg .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.seg .ver{font:700 11px "Source Sans 3",sans-serif;letter-spacing:.04em;padding:0 6px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.seg .div{width:1px;align-self:stretch;margin:5px 4px;background:var(--line)}
+.campo .modo{display:flex;align-items:center;gap:10px;margin-left:auto}
+
+/* grade: sensores | cena + linha do tempo | o que acontece + o que a rede pensa */
+.grid{display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr) 340px;
+  grid-template-areas:"stats centro side" "chart chart side";align-items:stretch}
+.stats{grid-area:stats;display:flex;flex-direction:column;gap:18px}.stats>.card:last-child{flex:1}
+.centro{grid-area:centro;display:flex;flex-direction:column}
+.side{grid-area:side;display:flex;flex-direction:column;gap:18px}.side>.card:last-child{flex:1}
+.chart{grid-area:chart}
+
+/* cartões de leitura */
+.stat{padding:16px 18px}
+.lab{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;font-weight:600}
+.lab svg{flex:none}
+.tlinha{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px}
+.big{font:700 30px Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.small{color:var(--mut);font-size:14px;white-space:nowrap}
+.small b{color:var(--ink);font-weight:600}
+.escala{position:relative;height:8px;border-radius:4px;background:#1f2c27;margin:12px 0 6px}
+.escala .faixa{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--verde) 40%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--verde) 60%,transparent) inset}
+.escala .crit{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--alerta) 35%,transparent)}
+.escala .crit.l{left:0;border-radius:4px 0 0 4px}.escala .crit.r{right:0;border-radius:0 4px 4px 0}
+.escala .mk{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--bg);transition:left .2s}
+.escala .mk.fora{width:4px;height:16px;margin-left:-2px;border:0;border-radius:2px;background:var(--mut)}
+.escala-leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut2)}
+.atus{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.atu{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.6em;gap:10px;align-items:center;margin-top:8px;font-size:14px}
+.atu .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#1b2823;color:var(--mut2);transition:background .2s,color .2s}
+.atu .ic.on{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.atu .nm{color:var(--mut);font-weight:600}
+.atu .val{font:600 14px Outfit,sans-serif;text-align:right;white-space:nowrap}
+.barras{display:flex;gap:3px}.barras i{width:16px;height:6px;border-radius:3px;background:#24332c}.barras i.on{background:var(--c)}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
+.mrow .nm{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.mrow .nm i{width:10px;height:10px;border-radius:3px}
+.mrow b{font:700 22px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.mrow b.morto{font-size:15px;color:var(--alerta)}
+.rega{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--agua) 22%,transparent);color:#9cccf5;white-space:nowrap}
+.rega.seco{background:color-mix(in srgb,var(--alerta) 22%,transparent);color:#f3a98a}
+.mrow .dir{display:inline-flex;align-items:center;gap:8px}
+.mrow .nm{white-space:nowrap}.mrow .nm small{font-size:12px;font-weight:400;color:var(--mut2)}
+.lab.bloco{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+
+/* cena */
+.scenecard{overflow:hidden;flex:1;display:flex;flex-direction:column}
+.scene{position:relative;background:#0e1a24;flex:1 1 auto;aspect-ratio:780/345}
+.scene svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);margin-top:auto}
+.ctrl button{font:600 15px "Source Sans 3",sans-serif;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
+.ctrl button:hover{border-color:var(--mut2)}
+#play{background:var(--verde);border-color:var(--verde);color:#08130d;min-width:7.2em}
+#play:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
+.ctrl input[type=range]{flex:1 1 200px;height:42px;margin:0 4px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.ctrl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--verde) var(--p),#2a3a33 var(--p))}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--ink);border:4px solid var(--verde)}
+.ctrl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2a3a33}
+.ctrl input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--verde)}
+.ctrl input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:4px solid var(--verde)}
+.relogio{font:600 15px Outfit,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+@keyframes gira{to{transform:rotate(360deg)}}
+.gira{animation:gira 1s linear infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pinga{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(95px)}}
+
+/* painel lateral */
+.painel{padding:16px 18px}
+.painel h2{font-size:17px}
+.pol{margin:4px 0 12px;font-size:13.5px;color:var(--mut);line-height:1.4}
+.pol b{color:var(--ink)}
+.tag{display:inline-block;font:700 11px "Source Sans 3",sans-serif;letter-spacing:.04em;padding:0 7px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);vertical-align:1px;white-space:nowrap}
+.cap{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.cap li{padding:1px 0 1px 11px;border-left:3px solid var(--line);font-size:14px;line-height:1.4}
 .cap li.ok{border-color:var(--verde)}.cap li.ruim{border-color:var(--alerta)}.cap li.info{border-color:var(--agua)}
 .cap b{font-weight:600}
-.evento{margin-top:14px;padding:10px 14px;border-radius:12px;border-left:4px solid var(--alerta);background:color-mix(in srgb,var(--alerta) 13%,transparent);font-weight:600;display:none}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.nums div{background:var(--chip);border-radius:12px;padding:8px 12px;font-size:12.5px;line-height:1.3;color:var(--mut)}
-.nums strong{display:block;margin-top:3px;font:700 21px Outfit,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-.figcard{margin-top:16px;padding:16px 18px 14px}
-.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-#play{background:var(--marca);border-color:var(--marca);color:var(--marca-ink);min-width:7.5em}
-#play:hover{filter:brightness(1.08)}
-.ctrl input[type=range]{flex:1 1 220px;height:44px;margin:0 4px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
-.ctrl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--marca) var(--p),var(--line) var(--p))}
-.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--card);border:3px solid var(--marca);box-shadow:0 1px 4px var(--sombra)}
-.ctrl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
-.ctrl input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--marca)}
-.ctrl input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--marca);box-shadow:0 1px 4px var(--sombra)}
-.figtit{font:600 16px Outfit,system-ui,sans-serif;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-.fig{position:relative;height:150px;margin-top:8px;cursor:pointer}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin-top:10px}
-.leg span{display:inline-flex;align-items:center;gap:6px}.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
-.leg-cena{margin:12px 4px 0}
-.q{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.qrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
-.qbar{height:10px;border-radius:5px;background:var(--chip)}.qbar i{display:block;height:100%;border-radius:5px;background:var(--qbar)}
-.qrow.best .qbar i{background:var(--agua)}.qrow.best{font-weight:600}
+.decisao{margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:14px;line-height:1.4}
+.decisao .t{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.evento{margin-top:10px;padding:8px 12px;border-radius:12px;border-left:4px solid var(--alerta);background:color-mix(in srgb,var(--alerta) 16%,transparent);font-weight:600;font-size:14px;display:none}
+.evento.bom{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 16%,transparent)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.nums div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:12.5px;color:var(--mut)}
+.nums strong{display:block;font:700 19px Outfit,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums strong.neg{color:#f3a98a}
+.rede h3{font-size:16px;margin-bottom:8px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 60px 3.4em;gap:8px;align-items:center;font-size:13px;margin:4px 0;color:var(--mut)}
+.qbar{height:8px;border-radius:4px;background:#1f2c27;position:relative}.qbar i{display:block;height:100%;border-radius:4px;background:#3c5148}
+.qbar.meio::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut2)}
+.qrow.best{color:var(--ink);font-weight:600}.qrow.best .qbar i{background:var(--verde)}
 .qrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.note{font-size:14px;color:var(--mut)}
-@media(max-width:900px){
-  .grid{grid-template-columns:minmax(0,1fr);gap:16px}
-  .esq{display:contents}
-  .scene{order:1}.leg-cena{order:2;margin-top:-4px}.panel{order:3}.figcard{order:4;margin-top:0}
+.dist{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#1f2c27}
+.dist i{display:block;height:100%}
+.note{font-size:13px;color:var(--mut2);margin:8px 0 0;line-height:1.4}
+
+/* linha do tempo */
+.chart{padding:14px 20px 12px}
+.chart-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}
+.chart h2{font-size:17px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut)}
+.leg span{display:inline-flex;align-items:center;gap:6px}.sw{width:14px;height:4px;border-radius:2px;display:inline-block}
+.fig{position:relative;height:160px;margin-top:8px;cursor:pointer}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--mut)}
+
+@media(max-width:1240px){
+  .grid{grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"centro side" "stats side" "chart chart"}
+  .stats{flex-direction:row}.stats>.card{flex:1 1 0}
+}
+@media(max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "stats" "side" "chart"}
+  .stats{flex-direction:column}
+  .campo .modo{margin-left:0}
 }
 @media(max-width:560px){
-  .eps{display:flex}.eps button{flex:1}
-  .panel{padding:18px}
-  .nums strong{font-size:19px}
-  .qrow{grid-template-columns:minmax(0,1fr) minmax(0,5em) 3em;font-size:13.5px}
+  .barra{grid-template-columns:minmax(0,1fr);gap:4px}.barra .rot:not(:first-child){margin-top:6px}
 }
-@keyframes gira{to{transform:rotate(360deg)}}@keyframes pinga{0%{opacity:0;transform:translateY(-8px)}50%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
-.fan.on{animation:gira 1s linear infinite;transform-origin:center;transform-box:fill-box}
-.drop{animation:pinga .9s ease-in infinite;transform-box:fill-box}
-@media(prefers-reduced-motion:reduce){.fan.on,.drop{animation:none}}
+@media(prefers-reduced-motion:reduce){.gira,.drop{animation:none!important}}
 </style>
 </head>
 <body>
-<div class="band">
-  <h1>Uma seca de 21 dias, hora por hora</h1>
-  <p class="sub">Episódio 1 do teste: chove perto do dia 3 e só volta a chover no dia 24.</p>
-  <div class="eps" id="eps" role="group" aria-label="Política"></div>
+<div class="wrap">
+  <header>
+    <div class="marca">
+      <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44C24 30 26 20 38 10c4 12-2 24-14 26" fill="#5bbf82"/><path d="M24 44C24 32 21 22 9 15c-3 11 3 21 15 23" fill="#2f8a4a"/><path d="M24 44V30" stroke="#0b1310" stroke-width="2"/></svg>
+      <h1>Estufa Inteligente</h1>
+    </div>
+    <div class="climarow">
+      <div class="seg" id="climas" role="group" aria-label="Clima"></div>
+      <div class="fatos" id="fatos"></div>
+    </div>
+  </header>
+
+  <nav class="card barra" aria-label="Política que controla a estufa">
+    <span class="rot">Regras fixas</span><div class="campo"><div class="seg" id="polRegras" role="group" aria-label="Regras fixas"></div></div>
+    <span class="rot">DQN</span><div class="campo"><div class="seg" id="polDqn" role="group" aria-label="DQN"></div></div>
+    <span class="rot">PPO</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO"></div>
+      <div class="modo"><span class="rot">Modo do PPO</span><div class="seg" id="modos" role="group" aria-label="Como o PPO escolhe a ação"></div></div></div>
+  </nav>
 
   <div class="grid">
-    <div class="esq">
-      <div class="scene"><svg id="cena" viewBox="0 0 800 440" role="img" aria-label="Corte da estufa com dois canteiros e o tanque"></svg></div>
-      <div class="leg leg-cena">
-        <span><i class="sw" style="background:linear-gradient(90deg,#dcbd8e,#4a2c17)"></i>terra seca → molhada</span>
-        <span><i class="sw" style="background:#3a8ee0;border-radius:50%"></i>gotas = regando</span>
-        <span>hélice girando = ventilação ligada</span>
+    <aside class="stats" aria-label="Sensores e atuadores">
+      <div class="card stat">
+        <div class="lab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ec7a3c" stroke-width="2"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z"/></svg>Temperatura do ar</div>
+        <div class="tlinha"><div class="big" id="tIn"></div><div class="small">lá fora <b id="tOut"></b></div></div>
+        <div class="escala" id="tEsc"></div>
+        <div class="escala-leg"><span>0 °C</span><span>faixa boa 24–28 °C</span><span>40 °C</span></div>
+        <div class="atus">
+          <div class="atu" style="--c:var(--fogo)"><span class="ic" id="icAq"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 20c-2-3 2-5 0-8s2-5 0-8M12 20c-2-3 2-5 0-8s2-5 0-8M17 20c-2-3 2-5 0-8s2-5 0-8"/></svg></span><span class="nm">Aquecedor</span><span class="barras" id="sAq"></span><span class="val" id="vAq"></span></div>
+          <div class="atu" style="--c:#7fc3f2"><span class="ic" id="icVe"><svg id="helice" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7s2 4-1 7M14 12c4-1 7 0 7 3s-4 2-7-1M12 14c1 4 0 7-3 7s-2-4 1-7M10 12c-4 1-7 0-7-3s4-2 7 1"/></svg></span><span class="nm">Ventilação</span><span class="barras" id="sVe"></span><span class="val" id="vVe"></span></div>
+        </div>
+        <div class="lab bloco"><svg width="18" height="18" viewBox="0 0 24 24" fill="#4b9fe6"><path d="M12 3s7 7.6 7 12a7 7 0 0 1-14 0c0-4.4 7-12 7-12Z"/></svg>Umidade do solo</div>
+        <div id="umid"></div>
       </div>
-      <div class="card figcard">
+    </aside>
+
+    <div class="centro">
+      <section class="card scenecard">
+        <div class="scene"><svg id="cena" viewBox="20 80 780 345" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Corte da estufa: dois canteiros, aquecedor, ventilador e o tanque que recolhe a chuva"></svg></div>
         <div class="ctrl">
-          <button id="play" aria-label="Tocar">▶ Tocar</button>
+          <button id="play">▶ Tocar</button>
           <button id="vel">Velocidade 1×</button>
           <input type="range" id="slider" min="0" max="0" value="0" aria-label="Hora do episódio">
+          <span class="relogio" id="rel"></span>
         </div>
-        <h2 class="figtit">O episódio inteiro: tanque, umidade e chuva</h2>
-        <div class="fig" id="fig" title="Clique para pular para esse momento"><svg id="linha"></svg></div>
-        <div class="leg">
-          <span><i class="sw" style="background:#2f6fb3;opacity:.3"></i>tanque</span>
-          <span><i class="sw" style="background:#d9822b"></i>umidade do milho</span>
-          <span><i class="sw" style="background:#2f8a4a"></i>umidade do feijão</span>
-          <span><i class="sw" style="background:#2f6fb3"></i>chuva</span>
-        </div>
-      </div>
+      </section>
     </div>
 
-    <div class="panel card" aria-live="polite">
-      <div class="when" id="when"></div>
-      <div class="desc" id="desc"></div>
-      <ul class="cap" id="cap"></ul>
-      <div class="evento" id="evento"></div>
-      <div class="nums">
-        <div>recompensa desta hora<strong id="r"></strong></div>
-        <div>retorno acumulado<strong id="G"></strong></div>
-        <div>água no tanque<strong id="tq"></strong></div>
-      </div>
-      <div class="q" id="q"></div>
+    <div class="side">
+      <section class="card painel" aria-live="polite">
+        <h2>O que está acontecendo</h2>
+        <p class="pol" id="pol"></p>
+        <ul class="cap" id="cap"></ul>
+        <div class="decisao"><div class="t">Decisão desta hora</div><div id="dec"></div></div>
+        <div class="evento" id="evento"></div>
+        <div class="nums">
+          <div>recompensa desta hora<strong id="r"></strong></div>
+          <div>retorno acumulado<strong id="G"></strong></div>
+        </div>
+      </section>
+      <section class="card painel rede" id="q"></section>
     </div>
+
+    <section class="card chart">
+      <div class="chart-top">
+        <h2>O episódio inteiro</h2>
+        <div class="leg">
+          <span><i class="sw" style="background:#4b9fe6;opacity:.45;height:10px"></i>tanque</span>
+          <span><i class="sw" style="background:#e3a53a"></i>umidade do milho</span>
+          <span><i class="sw" style="background:#6cc48a"></i>umidade do feijão</span>
+          <span><i class="sw" style="background:#4b9fe6;width:4px;height:12px"></i>chuva</span>
+          <span><i class="sw" style="background:#e0603a;width:3px;height:12px"></i>morte</span>
+        </div>
+      </div>
+      <div class="fig" id="fig" title="Clique para pular para esse momento"><svg id="linha"></svg></div>
+    </section>
   </div>
 </div>
 
@@ -137,102 +244,225 @@ button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid va
 const DADOS = __DADOS__;
 {
 const $ = id => document.getElementById(id);
-const C = DADOS.culturas, NOME = ["Milho", "Feijão"];
+const C = DADOS.culturas, NOME = ["Milho", "Feijão"], COR = ["#e3a53a", "#6cc48a"];
 const ix = {}; DADOS.cols.forEach((c, i) => ix[c] = i);
-let ep = 0, i = 0, tocando = false, vel = 0, timer = null;
+const CAP = DADOS.tanque_cap;
+const GRUPOS = [["regras", "Regras fixas", "var(--regra)"], ["v1", "Versão 1", "var(--v1)"], ["v2", "Versão 2", "var(--v2)"]];
+const COR_GRUPO = Object.fromEntries(GRUPOS.map(([g, , c]) => [g, c]));
+const NIVEL_COR = {ruim: "var(--alerta)", "médio": "var(--milho)", otimista: "var(--verde)"};
+const META = Object.fromEntries(DADOS.politicas.map(p => [p.id, p]));
+let cl = 0, pid = "termostato", modo = "guloso", i = 0, tocando = false, vel = 0, timer = null;
 const VELS = [[1, "1×", 8], [4, "4×", 12], [12, "12×", 16]];
 const NIV = ["desligado", "50%", "100%"];
 const nivel = x => x >= 1 ? 2 : x >= 0.5 ? 1 : 0;
 const fmt = (x, d = 1) => x.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
-const mix = (a, b, t) => { const p = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((v, k) => Math.round(v + (B[k] - v) * Math.max(0, Math.min(1, t)))).join(",") + ")"; };
-const linha = k => DADOS.eps[ep].h[k];
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((v, k) => Math.round(v + (B[k] - v) * clamp(t))).join(",") + ")"; };
+const EP = () => DADOS.climas[cl].eps.find(e => e.id === pid);
+const M_ = () => META[pid];
+const linha = k => EP().h[k];
 const v = (k, c) => linha(k)[ix[c]];
+const col = (c, k, base) => base + (k ? "_caupi" : "_milho");
+const tagGrupo = p => `<span class="tag" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo === "regras" ? "regra fixa" : p.grupo}</span>`;
 
 function hora(t) { const h = t - 1; return {dia: Math.floor(h / 24) + 1, hh: h % 24}; }
 
+/* ---------- escolhas: clima, política, modo ---------- */
+function escolher(novo) {
+  const p = META[novo]; pid = novo; if (p.modo) modo = p.modo;
+  i = 0; parar(); botoes(); preparar();
+}
 function botoes() {
-  $("eps").innerHTML = DADOS.eps.map((e, k) => `<button aria-pressed="${k === ep}" data-k="${k}">${e.nome}</button>`).join("");
-  $("eps").querySelectorAll("button").forEach(b => b.onclick = () => { ep = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
+  $("climas").innerHTML = DADOS.climas.map((c, k) => `<button aria-pressed="${k === cl}" data-k="${k}" style="--c:${NIVEL_COR[c.nivel]}" title="clima ${c.nivel}"><span class="dot"></span>${c.titulo}</button>`).join("");
+  $("climas").querySelectorAll("button").forEach(b => b.onclick = () => { cl = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
+  // política: três linhas (regras fixas, DQN, PPO); o PPO aparece uma vez por versão e o modo fica no fim da linha
+  const atual = M_();
+  const linhaDe = p => p.grupo === "regras" ? "polRegras" : p.nome === "DQN" ? "polDqn" : "polPpo";
+  ["polRegras", "polDqn", "polPpo"].forEach(id => {
+    const vistos = new Set(), bts = [];
+    DADOS.politicas.filter(p => linhaDe(p) === id).forEach(p => {
+      const k = p.grupo + "|" + p.nome; if (vistos.has(k)) return; vistos.add(k);
+      bts.push(`<button aria-pressed="${atual.grupo === p.grupo && atual.nome === p.nome}" data-g="${p.grupo}" data-n="${p.nome}">${p.nome}${p.grupo === "regras" ? "" : ` <span class="ver" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo}</span>`}</button>`);
+    });
+    $(id).innerHTML = bts.join("");
+    $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
+      const op = DADOS.politicas.filter(p => p.grupo === b.dataset.g && p.nome === b.dataset.n);
+      escolher((op.find(p => p.modo === modo) || op[0]).id);
+    });
+  });
+  // modo do PPO: sempre no mesmo lugar; desativado quando a política não é um PPO
+  const temModo = !!atual.modo;
+  $("modos").innerHTML = ["guloso", "sorteando"].map(m => `<button aria-pressed="${temModo && m === atual.modo}" data-m="${m}" ${temModo ? "" : "disabled"}>${m}</button>`).join("");
+  $("modos").title = temModo ? "" : "Só vale para os PPO";
+  $("modos").querySelectorAll("button").forEach(b => b.onclick = () => {
+    escolher(DADOS.politicas.find(p => p.grupo === atual.grupo && p.nome === atual.nome && p.modo === b.dataset.m).id);
+  });
+  const c = DADOS.climas[cl];
+  $("climas").title = c.desc;
+  $("fatos").innerHTML = `<span>clima de teste <b>nº ${c.seed}</b></span><span>maior estiagem <b>${fmt(c.estiagem)} dias</b></span>`;
 }
 
-const MILHO = `<g><path d="M0,40 C-26,10 -22,-30 -6,-52 C-14,-20 -8,10 0,40Z" fill="#4f9a3c"/><path d="M0,40 C26,10 22,-30 6,-52 C14,-20 8,10 0,40Z" fill="#3f8530"/><rect x="-12" y="-46" width="24" height="76" rx="12" fill="#f2c230"/>${[...Array(7)].map((_, r) => [-6, 0, 6].map(c => `<circle cx="${c}" cy="${-36 + r * 10}" r="3.2" fill="#f7d65a" stroke="#d9a61c" stroke-width=".8"/>`).join("")).join("")}<path d="M0,44 C-18,20 -20,-6 -14,-24 C-8,0 -4,20 0,44Z" fill="#5fae48"/><path d="M0,44 C18,20 20,-6 14,-24 C8,0 4,20 0,44Z" fill="#4f9a3c"/></g>`;
-const FEIJAO = `<g><path d="M0,44 C0,20 -2,0 0,-20" stroke="#3f8530" stroke-width="4" fill="none"/><ellipse cx="-18" cy="-24" rx="16" ry="9" fill="#5fae48" transform="rotate(-25 -18 -24)"/><ellipse cx="18" cy="-30" rx="16" ry="9" fill="#4f9a3c" transform="rotate(25 18 -30)"/><path d="M-30,6 C-20,-8 20,-8 34,4 C24,20 -18,22 -30,6Z" fill="#7cbf4f" stroke="#4f8a32" stroke-width="2"/>${[-16, -2, 12, 24].map(x => `<ellipse cx="${x}" cy="5" rx="6" ry="5" fill="#9fd36a"/>`).join("")}</g>`;
+/* ---------- cena ---------- */
+const MILHO = `<g><path d="M0,44 C-3,10 -2,-30 0,-58" stroke="#3f8530" stroke-width="5" fill="none"/><path d="M0,30 C-22,14 -38,0 -44,-22 C-26,-6 -12,6 0,18Z" fill="#4f9a3c"/><path d="M0,14 C22,-2 34,-18 38,-40 C22,-22 10,-10 0,2Z" fill="#5fae48"/><path d="M0,-8 C-16,-22 -24,-38 -24,-56 C-12,-40 -4,-28 0,-20Z" fill="#3f8530"/><path d="M0,-26 C12,-38 18,-50 18,-64 C10,-52 4,-44 0,-38Z" fill="#5fae48"/><g transform="translate(7,-12) rotate(14)"><path d="M0,26 C-10,14 -10,-12 0,-22 C10,-12 10,14 0,26Z" fill="#8ac06a"/><rect x="-5" y="-17" width="10" height="34" rx="5" fill="#f2c230"/>${[...Array(5)].map((_, r) => `<circle cx="-2" cy="${-12 + r * 6}" r="1.8" fill="#f7d65a"/><circle cx="2.5" cy="${-9 + r * 6}" r="1.8" fill="#f7d65a"/>`).join("")}</g><path d="M0,-58 l-4,-10 M0,-58 l4,-11 M0,-58 l0,-12" stroke="#c9a640" stroke-width="2"/></g>`;
+const FEIJAO = `<g><path d="M0,44 C-2,26 2,10 0,-14" stroke="#3f8530" stroke-width="4" fill="none"/><path d="M0,20 C-8,12 -22,10 -30,14" stroke="#3f8530" stroke-width="3" fill="none"/><path d="M0,6 C8,0 20,-2 28,2" stroke="#3f8530" stroke-width="3" fill="none"/><ellipse cx="-32" cy="10" rx="13" ry="8" fill="#5fae48" transform="rotate(-20 -32 10)"/><ellipse cx="30" cy="-2" rx="13" ry="8" fill="#4f9a3c" transform="rotate(20 30 -2)"/><ellipse cx="-12" cy="-22" rx="12" ry="8" fill="#6cbf55" transform="rotate(-35 -12 -22)"/><ellipse cx="12" cy="-26" rx="12" ry="8" fill="#5fae48" transform="rotate(35 12 -26)"/><ellipse cx="0" cy="-36" rx="8" ry="11" fill="#7cc95f"/><path d="M-6,22 C-12,30 -10,40 -4,42" stroke="#9fd36a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8,16 C14,24 14,34 9,37" stroke="#9fd36a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+const ESTRELAS = [[40,40],[120,90],[210,30],[300,70],[380,24],[470,60],[540,30],[610,90],[760,40],[90,150],[250,130],[700,140],[430,120]];
+const ARCO = "M60,382 L60,246 C60,150 180,108 330,108 C480,108 600,150 600,246 L600,382 Z";
+
 function cena() {
-  const sol = v(i, "sol"), chuva = v(i, "chuva"), T = v(i, "T_in"), tq = v(i, "tanque"), Te = v(i, "T_ext");
-  const ceu = chuva > 0 ? mix("#24324a", "#7d8d99", sol) : mix("#1c2541", "#9fd3f0", sol);
+  const sol = v(i, "sol"), chuva = v(i, "chuva"), tq = v(i, "tanque"), {hh} = hora(v(i, "t"));
   const aq = v(i, "aquec"), ve = v(i, "vent");
-  const okT = T >= 24 && T <= 28, corT = okT ? "#1f6b38" : (T < 24 ? "#2a5d93" : "#a8431f");
-  let s = `<defs><filter id="cinza"><feColorMatrix type="saturate" values="0"/></filter></defs><rect width="800" height="440" fill="${ceu}"/>`;
-  s += `<circle cx="720" cy="70" r="34" fill="#ffd34d" opacity="${sol}"/>`;
-  if (chuva > 0) {
-    s += `<g fill="#cfd6dc"><ellipse cx="660" cy="70" rx="80" ry="30"/><ellipse cx="600" cy="80" rx="60" ry="24"/><ellipse cx="720" cy="84" rx="60" ry="22"/></g>`;
-    for (let k = 0; k < 14; k++) s += `<line x1="${560 + k * 15}" y1="${105 + (k % 3) * 6}" x2="${552 + k * 15}" y2="${125 + (k % 3) * 6}" stroke="#a9d1f5" stroke-width="2"/>`;
-  }
-  const F = 'font-family="Outfit,system-ui,sans-serif"';
-  const ze = $("cena").clientWidth < 560 ? 1.5 : 1;   // em telas pequenas, rótulos maiores
+  const dia_ = hh >= 6 && hh <= 18 ? clamp(Math.sin(Math.PI * (hh - 6) / 12) * 2.5) : 0, luz = Math.max(sol, .55 * dia_);
+  const noite = 1 - dia_;
+  const ceuA = chuva > 0 ? mix("#1a2433", "#5d6b78", luz) : mix("#0b1424", "#7fb4d4", luz);
+  const ceuB = chuva > 0 ? mix("#26313d", "#8996a1", luz) : mix("#1d2230", "#ead7ae", luz);
+  const ze = $("cena").clientWidth < 560 ? 1.45 : 1;
+  // a cena ocupa toda a altura do cartão: sobra vertical vira mais céu (60%) e mais chão (40%)
+  const box = $("cena").getBoundingClientRect(), VH = box.width > 0 ? Math.max(345, 780 * box.height / box.width) : 345;
+  const TOPO = 80 - (VH - 345) * .6, BASE = TOPO + VH;
+  $("cena").setAttribute("viewBox", `20 ${TOPO} 780 ${VH}`);
   const zoom = (x, y, g) => ze === 1 ? g : `<g transform="translate(${x},${y}) scale(${ze}) translate(${-x},${-y})">${g}</g>`;
-  s += zoom(18, 16, `<rect x="18" y="16" width="196" height="76" rx="12" fill="#fff" opacity=".92"/>`
-    + `<text x="34" y="46" ${F} font-size="19" fill="#3b4549">Fora: <tspan font-weight="700">${fmt(Te)} °C</tspan></text>`
-    + `<text x="34" y="76" ${F} font-size="19" fill="#3b4549">Dentro: <tspan font-weight="700" fill="${corT}">${fmt(T)} °C</tspan></text>`);
-  s += `<rect y="360" width="800" height="80" fill="#7a5a3a"/>`;
-  s += `<polygon points="80,170 330,78 580,170" fill="rgba(255,255,255,.28)" stroke="#eef6f8" stroke-width="3"/>`;
-  s += `<rect x="80" y="170" width="500" height="190" fill="rgba(255,255,255,.22)" stroke="#eef6f8" stroke-width="3"/>`;
-  const on = (x, cor) => x > 0 ? cor : "#8b9396";
-  s += zoom(110, 393, `<g transform="translate(110,378)"><rect width="168" height="30" rx="8" fill="#fff" opacity=".9"/><g fill="${on(aq, "#d9482b")}">${[0, 1, 2, 3].map(k => `<rect x="${10 + k * 6}" y="7" width="4" height="16" rx="2"/>`).join("")}</g><text x="42" y="20" ${F} font-size="14" fill="#3b4549">Aquecedor ${["desl.", "50%", "100%"][nivel(aq)]}</text></g>`);
-  s += zoom(ze === 1 ? 354 : 372, 393, `<g transform="translate(${ze === 1 ? 354 : 372},378)"><rect width="156" height="30" rx="8" fill="#fff" opacity=".9"/><text x="10" y="20" ${F} font-size="14" fill="#3b4549">Ventilação ${["desl.", "50%", "100%"][nivel(ve)]}</text></g>`);
-  s += `<g transform="translate(548,240)"><circle r="20" fill="#fff" opacity=".9"/><g class="fan ${ve > 0 ? "on" : ""}" style="animation-duration:${ve >= 1 ? 0.5 : 1.2}s">${[0, 120, 240].map(a => `<ellipse rx="5" ry="15" cy="-9" fill="${on(ve, "#2f6fb3")}" transform="rotate(${a})"/>`).join("")}</g></g>`;
+  const F = 'font-family="Outfit,system-ui,sans-serif"';
+  let s = `<defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ceuA}"/><stop offset="1" stop-color="${ceuB}"/></linearGradient>
+    <linearGradient id="vidro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ff" stop-opacity=".22"/><stop offset="1" stop-color="#e8f6ff" stop-opacity=".07"/></linearGradient>
+    <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aaef0"/><stop offset="1" stop-color="#2a63a6"/></linearGradient>
+    <radialGradient id="calor"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+    <clipPath id="estufa"><path d="${ARCO}"/></clipPath>
+    <filter id="cinza"><feColorMatrix type="saturate" values="0.05"/></filter></defs>`;
+  s += `<rect y="${TOPO - 10}" width="800" height="${VH + 20}" fill="url(#ceu)"/>`;
+  if (noite > .3 && !chuva) s += `<g fill="#fff" opacity="${(noite - .3) * .9}">${ESTRELAS.map(([x, y], k) => `<circle cx="${x}" cy="${y + 80}" r="${k % 3 ? 1.2 : 1.8}"/>`).join("")}</g><g transform="translate(560,130)" opacity="${noite}"><circle r="22" fill="#e9eef2"/><circle cx="9" cy="-6" r="20" fill="${ceuA}"/></g>`;
+  if (dia_ > .02) { const a = clamp((hh - 6) / 12), sx = 70 + a * 660, sy = 230 - Math.sin(Math.PI * a) * 110;
+    s += `<circle cx="${sx}" cy="${sy}" r="56" fill="#ffd34d" opacity="${.15 * dia_}"/><circle cx="${sx}" cy="${sy}" r="28" fill="#ffd34d" opacity="${chuva ? .3 : clamp(.4 + sol)}"/>`; }
+  if (chuva > 0) {
+    s += `<g fill="${mix("#3b4652", "#c4ccd3", luz)}"><ellipse cx="200" cy="102" rx="120" ry="30"/><ellipse cx="320" cy="92" rx="110" ry="32"/><ellipse cx="470" cy="106" rx="130" ry="30"/><ellipse cx="640" cy="96" rx="120" ry="32"/></g>`;
+    const n = Math.min(60, 18 + chuva * 8);
+    for (let k = 0; k < n; k++) { const x = (k * 53) % 800, y = 128 + (k * 37) % 250; s += `<line x1="${x}" y1="${y}" x2="${x - 7}" y2="${y + 20}" stroke="#a9d1f5" stroke-width="2" opacity=".7"/>`; }
+  }
+  // sertão: serras secas, mandacaru, moitas e chão rachado
+  s += `<path d="M0,318 C90,296 150,262 240,282 C330,300 380,250 470,262 C560,274 620,292 700,276 C750,268 780,280 800,290 L800,400 L0,400Z" fill="${mix("#1c1a17", "#c59a63", luz)}"/>`;
+  s += `<path d="M0,346 C140,318 260,330 380,340 C520,322 650,318 800,334 L800,400 L0,400Z" fill="${mix("#201c17", "#b07f4b", luz)}"/>`;
+  s += `<rect y="380" width="800" height="${Math.max(80, BASE - 370)}" fill="${mix("#1d1813", "#a3743f", luz)}"/><rect y="378" width="800" height="5" fill="${mix("#26201a", "#c7a06a", luz)}"/>`;
+  s += `<g stroke="${mix("#120f0c", "#7a5229", luz)}" stroke-width="1.6" fill="none" stroke-linecap="round">${[[40, 396], [130, 410], [250, 400], [470, 412], [610, 398], [700, 414]].map(([x, y]) => `<path d="M${x},${y} l14,4 l8,-6 l16,5 M${x + 14},${y + 4} l-3,9"/>`).join("")}</g>`;
+  const MAND = (x, y, e) => `<g transform="translate(${x},${y}) scale(${e})" fill="${mix("#18241c", "#5f8a55", luz)}"><rect x="-6" y="-70" width="12" height="70" rx="6"/><path d="M-6,-28 h-12 a6,6 0 0 1 -6,-6 v-22 a6,6 0 0 1 12,0 v16 h6Z"/><path d="M6,-40 h12 a6,6 0 0 0 6,-6 v-16 a6,6 0 0 0 -12,0 v10 h-6Z"/></g>`;
+  const MOITA = (x, y) => `<g stroke="${mix("#1f1a14", "#8a6a45", luz)}" stroke-width="2" stroke-linecap="round" fill="none">${[-60, -35, -12, 12, 35, 60].map(a => `<path d="M${x},${y} l${Math.sin(a * Math.PI / 180) * 20},${-Math.cos(a * Math.PI / 180) * 20}"/>`).join("")}</g>`;
+  s += MAND(40, 382, .9) + MAND(778, 382, 1.05) + MAND(520, 330, .45) + MOITA(762, 382) + MOITA(52, 382) + MOITA(205, 340) + MOITA(430, 343);
+  // estufa: vidro, costelas
+  s += `<path d="${ARCO}" fill="url(#vidro)"/>`;
+  s += `<g clip-path="url(#estufa)" stroke="#dbe8e4" stroke-opacity=".35" stroke-width="2">${[150, 240, 330, 420, 510].map(x => `<line x1="${x}" y1="100" x2="${x}" y2="382"/>`).join("")}<line x1="60" y1="246" x2="600" y2="246"/><rect x="60" y="370" width="540" height="12" fill="#5d4a35" fill-opacity=".9" stroke="none"/></g>`;
+  // aquecedor entre os canteiros
+  if (aq > 0) s += `<circle cx="320" cy="345" r="${50 + 30 * aq}" fill="url(#calor)"/>`;
+  s += `<g transform="translate(304,322)"><rect width="32" height="48" rx="5" fill="#39443f" stroke="#202925" stroke-width="2"/>${[0, 1, 2, 3].map(k => `<rect x="${6 + k * 6}" y="8" width="3.5" height="32" rx="1.7" fill="${aq > 0 ? (aq >= 1 ? "#ff7a2e" : "#e8a14a") : "#5c6662"}"/>`).join("")}</g>`;
+  // canteiros e plantas
   [0, 1].forEach(c => {
-    const x = c ? 320 : 110, M = v(i, c ? "M_caupi" : "M_milho"), viva = v(i, c ? "viva_caupi" : "viva_milho"), irr = v(i, c ? "irr_caupi" : "irr_milho");
-    s += `<rect x="${x}" y="290" width="190" height="62" rx="6" fill="${mix("#dcbd8e", "#4a2c17", (M - 20) / 70)}" stroke="#5e4329" stroke-width="3"/>`;
-    s += `<g transform="translate(${x + 95},240)" opacity="${viva ? 1 : .5}" ${viva ? "" : 'filter="url(#cinza)"'}>${c ? FEIJAO : MILHO}</g>`;
-    if (!viva) s += `<line x1="${x + 65}" y1="205" x2="${x + 125}" y2="275" stroke="#a8431f" stroke-width="6"/><line x1="${x + 125}" y1="205" x2="${x + 65}" y2="275" stroke="#a8431f" stroke-width="6"/>`;
-    s += zoom(x + 95, 322, `<rect x="${x + 35}" y="309" width="120" height="26" rx="6" fill="#fff" opacity=".88"/><text x="${x + 95}" y="328" text-anchor="middle" ${F} font-size="17" fill="#3b4549">${NOME[c]} ${fmt(M, 0)}%</text>`);
-    if (irr && viva && tq > 0) for (let k = 0; k < 4; k++) s += `<path class="drop" style="animation-delay:${k * .2}s" d="M${x + 30 + k * 42},272 q-6,10 0,14 q6,-4 0,-14z" fill="#3a8ee0"/>`;
+    const x = c ? 350 : 90, M = v(i, col("", c, "M")), viva = v(i, col("", c, "viva"));
+    s += `<rect x="${x}" y="318" width="200" height="52" rx="4" fill="#7b4e2c"/><rect x="${x}" y="318" width="200" height="52" rx="4" fill="none" stroke="#4e2f18" stroke-width="2"/>`;
+    s += `<rect x="${x + 6}" y="312" width="188" height="14" rx="5" fill="${mix("#d9b98a", "#3a2312", (M - 20) / 70)}"/>`;
+    const P = c ? FEIJAO : MILHO, xs = [-58, 0, 58], sc = c ? [.85, 1, .9] : [.86, 1, .9];
+    s += `<g ${viva ? "" : 'filter="url(#cinza)" opacity=".55"'}>${xs.map((dx, k) => `<g transform="translate(${x + 100 + dx},${314 - 44 * sc[k]}) scale(${sc[k]})">${P}</g>`).join("")}</g>`;
+    if (!viva) s += `<g stroke="#e0603a" stroke-width="7" stroke-linecap="round"><line x1="${x + 70}" y1="220" x2="${x + 130}" y2="290"/><line x1="${x + 130}" y1="220" x2="${x + 70}" y2="290"/></g>`;
   });
-  const alt = 150 * tq / 1500;
-  s += `<rect x="640" y="210" width="100" height="150" rx="8" fill="rgba(255,255,255,.35)" stroke="#eef6f8" stroke-width="3"/>`;
-  s += `<rect x="643" y="${357 - alt}" width="94" height="${alt}" rx="5" fill="#2f6fb3"/>`;
-  s += `<line x1="640" y1="340" x2="580" y2="340" stroke="#eef6f8" stroke-width="5"/>`;
-  s += zoom(690, 192, `<rect x="622" y="178" width="136" height="28" rx="8" fill="#fff" opacity=".92"/><text x="690" y="198" text-anchor="middle" ${F} font-size="16" fill="#3b4549">Tanque ${fmt(tq, 0)} L</text>`);
+  // cano de irrigação: tanque -> estufa -> sobre os canteiros
+  const fluxo = [0, 1].some(c => v(i, col("", c, "irr")) && v(i, col("", c, "viva"))) && tq > 0;
+  s += `<path d="M652,362 H618 V196 H96" fill="none" stroke="${fluxo ? "#4b9fe6" : "#7d8a86"}" stroke-width="5" stroke-linejoin="round"/>`;
+  [0, 1].forEach(c => {
+    const x = c ? 350 : 90, irr = v(i, col("", c, "irr")), viva = v(i, col("", c, "viva"));
+    for (let k = 0; k < 4; k++) {
+      const bx = x + 26 + k * 50;
+      s += `<rect x="${bx - 4}" y="196" width="8" height="8" rx="2" fill="${fluxo && irr ? "#4b9fe6" : "#7d8a86"}"/>`;
+      if (irr && viva && tq > 0) s += `<path class="drop" style="animation:pinga 1s ${k * .23}s ease-in infinite" d="M${bx},208 q-5,9 0,12 q5,-3 0,-12z" fill="#7cc0f5"/>`;
+    }
+  });
+  // exaustor no topo da estufa
+  s += `<g transform="translate(330,136)"><rect x="-30" y="-30" width="60" height="60" rx="12" fill="#1d2724" stroke="#9fb1ab" stroke-width="3"/><g class="${ve > 0 ? "gira" : ""}" style="animation-duration:${ve >= 1 ? .45 : 1.1}s">${[0, 120, 240].map(a => `<ellipse rx="6" ry="15" cy="-9" fill="${ve > 0 ? "#7fc3f2" : "#7d8a86"}" transform="rotate(${a})"/>`).join("")}</g><circle r="4" fill="#cfd9d6"/></g>`;
+  if (ve > 0) s += `<g stroke="#e9f4fb" stroke-width="2.5" stroke-linecap="round" opacity=".75" fill="none">${[-16, 0, 16].map(dx => `<path d="M${330 + dx},100 q-5,-8 0,-16 t0,-16"/>`).join("")}</g>`;
+  // tanque
+  const alt = 128 * clamp(tq / CAP);
+  s += `<g><rect x="652" y="372" width="8" height="10" fill="#4a5753"/><rect x="728" y="372" width="8" height="10" fill="#4a5753"/>
+    <rect x="644" y="236" width="100" height="138" rx="12" fill="rgba(220,240,255,.14)" stroke="#cfe1e6" stroke-width="3"/>
+    <rect x="649" y="${369 - alt}" width="90" height="${alt}" rx="${alt > 10 ? 8 : 2}" fill="url(#agua)"/>
+    ${[.25, .5, .75].map(p => `<line x1="644" x2="656" y1="${369 - 128 * p}" y2="${369 - 128 * p}" stroke="#cfe1e6" stroke-width="2" opacity=".7"/>`).join("")}</g>`;
+  // noite escurece a paisagem
+  if (noite > 0) s += `<rect y="${TOPO - 10}" width="800" height="${VH + 20}" fill="#050a14" opacity="${noite * .28}"/>`;
+  if (aq > 0 && noite > .2) s += `<circle cx="320" cy="345" r="${60 + 30 * aq}" fill="url(#calor)" opacity="${noite * .8}"/>`;
+  // rótulos
+  [0, 1].forEach(c => {
+    const x = c ? 350 : 90, M = v(i, col("", c, "M")), viva = v(i, col("", c, "viva")), cx = x + 100;
+    const cr = C[c], ok = M >= cr.M_ideal[0] && M <= cr.M_ideal[1];
+    s += zoom(cx, 346, `<g transform="translate(${cx - 58},328)"><rect width="116" height="38" rx="9" fill="#0d1612" fill-opacity=".86" stroke="${viva ? (ok ? "#2f7a4f" : "#8a3d24") : "#8a3d24"}" stroke-width="1.5"/>
+      <text x="58" y="17" text-anchor="middle" ${F} font-size="14" fill="#c9d6d0">${NOME[c]}</text>
+      <text x="58" y="33" text-anchor="middle" ${F} font-size="15" font-weight="700" fill="${viva ? COR[c] : "#e0603a"}">${viva ? fmt(M, 0) + "%" : "morto"}</text></g>`);
+  });
+  s += zoom(694, 214, `<g transform="translate(694,206)"><rect x="-66" y="-16" width="132" height="30" rx="9" fill="#0d1612" fill-opacity=".86" stroke="${tq > 0 ? "#2a4a66" : "#8a3d24"}" stroke-width="1.5"/><text y="5" text-anchor="middle" ${F} font-size="15" font-weight="600" fill="${tq > 0 ? "#cfe6f8" : "#f3a98a"}">${tq > 0 ? `${fmt(tq, 0)} L · ${fmt(100 * tq / CAP, 0)}%` : "tanque vazio"}</text></g>`);
+  const {dia} = hora(v(i, "t"));
+  s += zoom(36, TOPO + 14, `<g transform="translate(36,${TOPO + 14})"><rect width="150" height="44" rx="12" fill="#0d1612" fill-opacity=".8"/><text x="16" y="29" ${F} font-size="19" font-weight="700" fill="#e6eee9">Dia ${dia} · ${String(hh).padStart(2, "0")}h</text></g>`);
   $("cena").innerHTML = s;
 }
 
+/* ---------- cartões: temperatura (com aquecedor e ventilação) e umidade (com irrigação) ---------- */
+function sensores() {
+  const T = v(i, "T_in"), Te = v(i, "T_ext"), okT = T >= 24 && T <= 28;
+  $("tIn").textContent = fmt(T) + " °C"; $("tIn").style.color = okT ? "var(--verde)" : T < 24 ? "#7fbaf0" : "var(--fogo)";
+  $("tOut").textContent = fmt(Te) + " °C";
+  const p = t => clamp(t / 40) * 100;
+  $("tEsc").innerHTML = `<span class="faixa" style="left:${p(24)}%;width:${p(28) - p(24)}%"></span><i class="mk fora" style="left:${p(Te)}%" title="lá fora"></i><i class="mk" style="left:${p(T)}%;background:${okT ? "var(--verde)" : T < 24 ? "#7fbaf0" : "var(--fogo)"}" title="dentro"></i>`;
+  const tq = v(i, "tanque");
+  $("umid").innerHTML = [0, 1].map(k => {
+    const c = C[k], M = v(i, col("", k, "M")), viva = v(i, col("", k, "viva")), rega = viva && v(i, col("", k, "irr"));
+    const selo = rega ? (tq > 0 ? `<span class="rega">regando</span>` : `<span class="rega seco">sem água</span>`) : "";
+    return `<div class="mrow"><span class="nm" title="ideal ${c.M_ideal[0]}–${c.M_ideal[1]}% · morre abaixo de ${c.M_crit[0]}%"><i style="background:${COR[k]}"></i>${NOME[k]} <small>ideal ${c.M_ideal[0]}–${c.M_ideal[1]}%</small></span><span class="dir">${selo}${viva ? `<b>${fmt(M, 0)}%</b>` : `<b class="morto">morreu</b>`}</span></div>
+      <div class="escala"><span class="crit l" style="width:${c.M_crit[0]}%"></span><span class="crit r" style="width:${100 - c.M_crit[1]}%"></span><span class="faixa" style="left:${c.M_ideal[0]}%;width:${c.M_ideal[1] - c.M_ideal[0]}%"></span>${viva ? `<i class="mk" style="left:${M}%;background:${COR[k]}"></i>` : ""}</div>`;
+  }).join("");
+}
+
+function atuadores() {
+  const aq = nivel(v(i, "aquec")), ve = nivel(v(i, "vent"));
+  const barras = n => `<i class="${n >= 1 ? "on" : ""}"></i><i class="${n >= 2 ? "on" : ""}"></i>`;
+  $("vAq").textContent = NIV[aq]; $("sAq").innerHTML = barras(aq); $("icAq").classList.toggle("on", aq > 0);
+  $("vVe").textContent = NIV[ve]; $("sVe").innerHTML = barras(ve); $("icVe").classList.toggle("on", ve > 0);
+  $("helice").classList.toggle("gira", ve > 0); $("helice").style.animationDuration = ve >= 2 ? ".5s" : "1.2s";
+}
+
+/* ---------- painel lateral ---------- */
 function estadoUmid(M, k) {
   const c = C[k];
-  if (M >= c.M_ideal[0] && M <= c.M_ideal[1]) return ["ok", `na faixa ideal (${c.M_ideal[0]}–${c.M_ideal[1]}%)`];
-  if (M < c.M_ideal[0]) return ["ruim", M - c.M_crit[0] < 6 ? `quase no limite crítico: morre abaixo de ${c.M_crit[0]}%` : `seca, abaixo da faixa ideal (${c.M_ideal[0]}–${c.M_ideal[1]}%)`];
-  return ["ruim", M > c.M_crit[1] - 6 ? `encharcando: morre acima de ${c.M_crit[1]}%` : `úmida demais, acima da faixa ideal`];
+  if (M >= c.M_ideal[0] && M <= c.M_ideal[1]) return ["ok", "na faixa ideal"];
+  if (M < c.M_ideal[0]) return ["ruim", M - c.M_crit[0] < 6 ? `quase no limite: morre abaixo de ${c.M_crit[0]}%` : `seca, abaixo de ${c.M_ideal[0]}%`];
+  return ["ruim", M > c.M_crit[1] - 6 ? `encharcando: morre acima de ${c.M_crit[1]}%` : `úmida demais, acima de ${c.M_ideal[1]}%`];
 }
 
 function legenda() {
-  const L = [], t = v(i, "t"), {dia, hh} = hora(t);
-  $("when").textContent = `Dia ${dia}, ${String(hh).padStart(2, "0")}h`;
-  $("desc").textContent = DADOS.eps[ep].desc;
+  const L = [], E = EP(), P = M_();
+  $("pol").innerHTML = `${tagGrupo(P)} <b>${P.nome}${P.modo ? " · " + P.modo : ""}:</b> ${P.desc}`;
   const sol = v(i, "sol"), chuva = v(i, "chuva"), prev = v(i, "prev");
-  const ceu = chuva > 0 ? `chovendo ${fmt(chuva)} mm/h (enche o tanque)` : sol > 0.6 ? "sol forte (aquece a estufa e seca a terra)" : sol > 0.05 ? "sol fraco" : "noite (a estufa esfria)";
-  const pv = prev > 0.5 ? "previsão: chuva provável nas próximas 48 h" : prev < 0.2 ? "previsão: quase nada de chuva nas próximas 48 h" : "previsão: talvez chova";
-  L.push(["info", `<b>Lá fora:</b> ${ceu}; ${pv}.`]);
+  const ceu = chuva > 0 ? `chovendo ${fmt(chuva)} mm/h: enche o tanque` : sol > 0.6 ? "sol forte: aquece a estufa e seca a terra" : sol > 0.05 ? "sol fraco" : "noite: a estufa esfria";
+  const pv = prev > 0.5 ? "chuva provável nas próximas 48 h" : prev < 0.2 ? "quase nada de chuva nas próximas 48 h" : "talvez chova nas próximas 48 h";
+  L.push(["info", `<b>Lá fora:</b> ${ceu}. Previsão: ${pv}.`]);
   const T = v(i, "T_in");
-  L.push([T >= 24 && T <= 28 ? "ok" : "ruim", `<b>Ar:</b> ${fmt(T)} °C, ${T >= 24 && T <= 28 ? "dentro da faixa comum 24–28 °C, bom para as duas" : T < 24 ? "abaixo de 24 °C, frio para o milho" : "acima de 28 °C, quente para o feijão"}.`]);
+  L.push([T >= 24 && T <= 28 ? "ok" : "ruim", `<b>Ar:</b> ${T >= 24 && T <= 28 ? "dentro da faixa boa para as duas culturas" : T < 24 ? "abaixo de 24 °C, frio para o milho" : "acima de 28 °C, quente para o feijão"}.`]);
   [0, 1].forEach(k => {
-    const viva = v(i, k ? "viva_caupi" : "viva_milho"), M = v(i, k ? "M_caupi" : "M_milho");
-    if (!viva) { L.push(["ruim", `<b>${NOME[k]}:</b> morto, saiu do jogo.`]); return; }
-    const [cl, txt] = estadoUmid(M, k);
-    L.push([cl, `<b>${NOME[k]}:</b> terra com ${fmt(M, 0)}%, ${txt}.`]);
+    const viva = v(i, col("", k, "viva")), M = v(i, col("", k, "M"));
+    if (!viva) { L.push(["ruim", `<b>${NOME[k]}:</b> morreu e saiu do jogo.`]); return; }
+    const [cl_, txt] = estadoUmid(M, k);
+    L.push([cl_, `<b>${NOME[k]}:</b> terra ${txt}.`]);
   });
-  const reg = [0, 1].filter(k => v(i, k ? "irr_caupi" : "irr_milho") && v(i, k ? "viva_caupi" : "viva_milho")).map(k => NOME[k].toLowerCase());
-  const semAgua = reg.length && v(i, "tanque") <= 0 && v(Math.max(0, i - 1), "tanque") <= 0;
-  L.push(["info", `<b>Decisão:</b> ${reg.length ? "regar " + reg.join(" e ") + (semAgua ? " (mas o tanque está vazio, nada sai)" : "") : "não regar"}; aquecimento ${NIV[nivel(v(i, "aquec"))]}; ventilação ${NIV[nivel(v(i, "vent"))]}.`]);
   $("cap").innerHTML = L.map(([c, t]) => `<li class="${c}">${t}</li>`).join("");
+  const reg = [0, 1].filter(k => v(i, col("", k, "irr")) && v(i, col("", k, "viva"))).map(k => NOME[k].toLowerCase());
+  const semAgua = reg.length && v(i, "tanque") <= 0;
+  $("dec").innerHTML = `${reg.length ? "Regar " + reg.join(" e ") + (semAgua ? " <span style='color:#f3a98a'>(tanque vazio, nada sai)</span>" : "") : "Não regar"} · aquecedor ${NIV[nivel(v(i, "aquec"))]} · ventilação ${NIV[nivel(v(i, "vent"))]}`;
   const ant = i > 0 ? linha(i - 1) : null, ev = [];
-  if (ant) [0, 1].forEach(k => { const c = k ? "viva_caupi" : "viva_milho"; if (ant[ix[c]] && !v(i, c)) ev.push(`O ${NOME[k].toLowerCase()} morreu: passou do limite crítico. Custa −100 nesta hora.`); });
-  const fim = i === DADOS.eps[ep].h.length - 1;
-  if (fim) ev.push(v(i, "viva_milho") || v(i, "viva_caupi") ? "Fim dos 30 dias com cultura viva." : "Fim: as duas culturas morreram antes dos 30 dias.");
+  if (ant) [0, 1].forEach(k => { const c = col("", k, "viva"); if (ant[ix[c]] && !v(i, c)) ev.push(`O ${NOME[k].toLowerCase()} morreu: passou do limite crítico. Custa −${fmt(P.pen_morte, 0)} nesta hora (versão ${P.versao}).`); });
+  const fim = i === E.h.length - 1;
+  let bom = false;
+  if (fim) {
+    const vivas = [0, 1].filter(k => v(i, col("", k, "viva")));
+    if (vivas.length) { bom = true; ev.push(`Colheita no dia 30: ${vivas.map(k => NOME[k].toLowerCase()).join(" e ")} ${vivas.length > 1 ? "chegaram vivos" : "chegou vivo"}. Nota da colheita: ${fmt(E.res.colheita, 2)} (de 0 a 1).`); }
+    else ev.push(`Fim do episódio no dia ${hora(v(i, "t")).dia}: as duas culturas morreram. Colheita 0.`);
+  }
   $("evento").style.display = ev.length ? "block" : "none"; $("evento").textContent = ev.join(" ");
-  $("r").textContent = (v(i, "r") >= 0 ? "+" : "") + fmt(v(i, "r"), 2);
+  $("evento").classList.toggle("bom", bom && ev.length === 1);
+  const r = v(i, "r");
+  $("r").textContent = (r >= 0 ? "+" : "") + fmt(r, 2); $("r").className = r < 0 ? "neg" : "";
   $("G").textContent = fmt(v(i, "G"));
-  $("tq").textContent = fmt(v(i, "tanque"), 0) + " L";
-  return ev.length && !fim;
 }
 
 function rotulo(a) {
@@ -240,57 +470,86 @@ function rotulo(a) {
   const r = irr[0] && irr[1] ? "rega os dois" : irr[0] ? "rega milho" : irr[1] ? "rega feijão" : "não rega";
   return `${r} · aq ${["0", "50", "100"][aq]} · vent ${["0", "50", "100"][ve]}`;
 }
+const acaoAtual = () => (v(i, "irr_milho") + 2 * v(i, "irr_caupi")) * 9 + nivel(v(i, "aquec")) * 3 + nivel(v(i, "vent"));
 
 function painelQ() {
-  const q = DADOS.eps[ep].q;
-  if (!q) { $("q").innerHTML = `<h2>O que a rede pensa</h2><p class="note">Esta política é uma regra fixa, não tem valores Q. Com o episódio do DQN carregado, aqui aparecem as 5 ações de maior Q̂(s,a;w) nesta hora: a de cima é a escolhida.</p>`; return; }
-  const qs = q[i].map((x, a) => [x, a]).sort((p, r) => r[0] - p[0]).slice(0, 5);
-  const lo = Math.min(...q[i]), hi = qs[0][0], amp = (hi - lo) || 1;
-  $("q").innerHTML = `<h2>O que a rede pensa (top 5 de 36)</h2>` + qs.map(([x, a], k) => `<div class="qrow ${k ? "" : "best"}"><span>${rotulo(a)}</span><span class="qbar"><i style="width:${Math.max(4, 100 * (x - lo) / amp)}%"></i></span><span>${fmt(x)}</span></div>`).join("") + `<p class="note">Q = quanto a rede espera ganhar (descontado) se fizer a ação e depois seguir agindo do seu jeito. Barras medidas a partir da pior das 36 ações (${fmt(lo)}).</p>`;
+  const P = M_(), pen = EP().pensa;
+  if (!P.tipo) { $("q").innerHTML = `<h3>O que a rede pensa</h3><p class="note" style="margin-top:0">${P.nome} é uma regra fixa escrita à mão: não tem rede. Escolha um DQN ou um PPO acima para ver, hora a hora, o que o agente considerou antes de decidir.</p>`; return; }
+  const x = pen[i], a = acaoAtual();
+  if (P.tipo === "q" || P.tipo === "p") {
+    const lo = x[0], top = [1, 3, 5, 7, 9].map(k => [x[k], x[k + 1]]), hi = top[0][1];
+    const ehQ = P.tipo === "q", amp = ehQ ? ((hi - lo) || 1) : 1;
+    const linhaA = ([b, val]) => `<div class="qrow ${b === a ? "best" : ""}"><span>${rotulo(b)}</span><span class="qbar"><i style="width:${Math.max(4, 100 * (ehQ ? (val - lo) / amp : val))}%"></i></span><span>${ehQ ? fmt(val) : fmt(100 * val, 0) + "%"}</span></div>`;
+    let h = `<h3>${ehQ ? "O que a rede pensa" : "O que o ator prefere"} <span style="color:var(--mut2);font-weight:500">· top 5 de 36</span></h3>` + top.map(linhaA).join("");
+    if (!top.some(([b]) => b === a)) h += `<p class="note">Sorteou uma ação fora do top 5: <b style="color:var(--ink)">${rotulo(a)}</b>.</p>`;
+    h += ehQ ? `<p class="note">Q̂ = quanto a rede espera ganhar (descontado) se fizer a ação agora. A destacada é a escolhida. Barras medidas a partir da pior ação (${fmt(lo)}).</p>`
+             : `<p class="note">Chance que o ator dá a cada um dos 36 pacotes. ${P.modo === "guloso" ? "O guloso pega sempre o mais provável: quando a chance de regar o feijão se espalha por muitos pacotes, nenhum deles ganha." : "Sorteando, a ação sai dessas chances, como no treino; a destacada é a sorteada."}</p>`;
+    $("q").innerHTML = h; return;
+  }
+  // ator fatorado: quatro decisões
+  const [pm, pc, a0, a1, a2, v0, v1, v2] = x;
+  const irr = (nm, p, regou) => `<div class="qrow ${regou ? "best" : ""}"><span>regar ${nm}</span><span class="qbar meio"><i style="width:${Math.max(3, 100 * p)}%"></i></span><span>${fmt(100 * p, 0)}%</span></div>`;
+  const tres = (nm, ps, cor, esc) => `<div class="qrow"><span>${nm}: <b style="color:var(--ink)">${["0", "50", "100"][esc]}%</b></span><span class="dist">${ps.map((p, k) => `<i style="width:${100 * p}%;background:${cor};opacity:${[.35, .65, 1][k]}"></i>`).join("")}</span><span>${fmt(100 * ps[esc], 0)}%</span></div>`;
+  $("q").innerHTML = `<h3>O que o ator decide <span style="color:var(--mut2);font-weight:500">· 4 decisões separadas</span></h3>`
+    + irr("milho", pm, v(i, "irr_milho")) + irr("feijão", pc, v(i, "irr_caupi"))
+    + tres("aquecedor", [a0, a1, a2], "var(--fogo)", nivel(v(i, "aquec"))) + tres("ventilação", [v0, v1, v2], "#7fc3f2", nivel(v(i, "vent")))
+    + `<p class="note">${P.modo === "guloso" ? "O guloso só rega um canteiro se a chance passa de 50% (o risco na barra). A cabeça do feijão aprendeu uma chance baixa em quase todas as horas: sorteando, isso dá uma rega de vez em quando; no argmax, nunca." : "Sorteando, cada decisão sai da sua chance: uma chance de 10% por hora rega o feijão mais ou menos a cada 10 horas."}</p>`;
 }
 
+/* ---------- linha do tempo ---------- */
 const sv = $("linha");
 function linhaTempo() {
-  const W = sv.clientWidth, H = sv.clientHeight, h = DADOS.eps[ep].h, N = 720, X = k => 30 + (W - 40) * k / N, Y = p => 10 + (H - 34) * (1 - p);
-  if (W < 60) return;   // ainda sem tamanho na tela
-  let s = [0.25, 0.5, 0.75].map(p => `<line x1="30" x2="${W - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="currentColor" opacity=".07"/>`).join("");
-  s += `<rect x="30" y="10" width="${W - 40}" height="${H - 34}" fill="none" stroke="currentColor" opacity=".15"/>`;
-  s += `<path d="M${X(0)},${Y(0)} ${h.map((r, k) => `L${X(k)},${Y(r[ix.tanque] / 1500)}`).join(" ")} L${X(h.length - 1)},${Y(0)}Z" fill="#2f6fb3" opacity=".25"/>`;
-  h.forEach((r, k) => { if (r[ix.chuva] > 0) s += `<rect x="${X(k)}" y="10" width="${Math.max(2, (W - 40) / N)}" height="${8 + r[ix.chuva] * 2}" fill="#2f6fb3"/>`; });
-  [["M_milho", "#d9822b", "viva_milho"], ["M_caupi", "#2f8a4a", "viva_caupi"]].forEach(([c, cor, vv]) => {
-    const pts = h.map((r, k) => [k, r]).filter(([k, r]) => r[ix[vv]]).map(([k, r]) => `${X(k)},${Y(r[ix[c]] / 100)}`);
-    if (pts.length) s += `<polyline points="${pts.join(" ")}" fill="none" stroke="${cor}" stroke-width="1.6"/>`;
+  const W = sv.clientWidth, H = sv.clientHeight, h = EP().h, N = 720, X0 = 38, X = k => X0 + (W - X0 - 10) * k / N, Y = p => 22 + (H - 46) * (1 - p);
+  if (W < 60) return;
+  let s = [0, .5, 1].map(p => `<line x1="${X0}" x2="${W - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="currentColor" opacity="${p ? .12 : .25}"/><text x="${X0 - 6}" y="${Y(p) + 4}" font-size="11.5" text-anchor="end" fill="currentColor" opacity=".7">${p * 100}%</text>`).join("");
+  s += `<rect x="${X(h.length - 1)}" y="${Y(1)}" width="${Math.max(0, X(N) - X(h.length - 1))}" height="${Y(0) - Y(1)}" fill="currentColor" opacity=".05"/>`;
+  s += `<path d="M${X(0)},${Y(0)} ${h.map((r, k) => `L${X(k)},${Y(r[ix.tanque] / CAP)}`).join(" ")} L${X(h.length - 1)},${Y(0)}Z" fill="#4b9fe6" opacity=".22"/>`;
+  h.forEach((r, k) => { if (r[ix.chuva] > 0) s += `<rect x="${X(k)}" y="4" width="${Math.max(2, (W - 50) / N)}" height="${4 + r[ix.chuva] * 2}" fill="#4b9fe6"/>`; });
+  [["M_milho", COR[0], "viva_milho"], ["M_caupi", COR[1], "viva_caupi"]].forEach(([c, cor, vv]) => {
+    const pts = h.map((r, k) => [k, r]).filter(([, r]) => r[ix[vv]]).map(([k, r]) => `${X(k)},${Y(r[ix[c]] / 100)}`);
+    if (pts.length) s += `<polyline points="${pts.join(" ")}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/>`;
+    const m = h.findIndex((r, k) => k > 0 && h[k - 1][ix[vv]] && !r[ix[vv]]);
+    if (m > 0) s += `<line x1="${X(m)}" x2="${X(m)}" y1="${Y(1)}" y2="${Y(0)}" stroke="#e0603a" stroke-width="2" stroke-dasharray="3 3"/><circle cx="${X(m)}" cy="${Y(h[m - 1][ix[c]] / 100)}" r="4" fill="#e0603a"/>`;
   });
   const passo = W < 520 ? 10 : 5;
-  for (let d = 0; d <= 30; d += passo) s += `<text x="${X(d * 24)}" y="${H - 8}" font-size="13" text-anchor="middle" fill="currentColor" opacity=".7">${d === 0 ? "dia 0" : d}</text>`;
-  s += `<line x1="${X(i)}" x2="${X(i)}" y1="6" y2="${H - 22}" stroke="currentColor" stroke-width="2"/>`;
-  sv.innerHTML = s; sv.style.color = getComputedStyle(document.body).color;
+  for (let d = 0; d <= 30; d += passo) s += `<text x="${X(d * 24)}" y="${H - 6}" font-size="12.5" text-anchor="middle" fill="currentColor" opacity=".8">${d === 0 ? "dia 0" : d}</text>`;
+  s += `<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="${Y(0) + 4}" stroke="#e6eee9" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(0) + 4}" r="4" fill="#e6eee9"/>`;
+  sv.innerHTML = s;
 }
 new ResizeObserver(linhaTempo).observe(sv);
 new ResizeObserver(() => cena()).observe($("cena"));
-$("fig").onclick = e => { const b = sv.getBoundingClientRect(); const k = Math.round((e.clientX - b.left - 30) / (b.width - 40) * 720); ir(Math.max(0, Math.min(DADOS.eps[ep].h.length - 1, k))); };
+$("fig").onclick = e => { const b = sv.getBoundingClientRect(); const k = Math.round((e.clientX - b.left - 38) / (b.width - 48) * 720); parar(); ir(clamp(k, 0, EP().h.length - 1)); };
 
+/* ---------- reprodução ---------- */
 function ir(k) { i = k; $("slider").value = i; desenhar(); }
 function desenhar() {
   const sl = $("slider"); sl.style.setProperty("--p", (+sl.max ? 100 * sl.value / sl.max : 0) + "%");
-  cena(); const morte = legenda(); painelQ(); linhaTempo(); return morte;
+  const {dia, hh} = hora(v(i, "t"));
+  $("rel").textContent = `dia ${dia}, ${String(hh).padStart(2, "0")}h`;
+  cena(); sensores(); atuadores(); legenda(); painelQ(); linhaTempo();
 }
 function parar() { tocando = false; clearInterval(timer); $("play").textContent = "▶ Tocar"; }
 function tocar() {
   tocando = true; $("play").textContent = "❚❚ Pausar";
-  if (i >= DADOS.eps[ep].h.length - 1) i = 0;
+  if (i >= EP().h.length - 1) i = 0;
   const [passo, , fps] = VELS[vel];
   timer = setInterval(() => {
-    const n = DADOS.eps[ep].h.length; let morte = false;
+    const n = EP().h.length; let morte = false;
     for (let k = 0; k < passo && i < n - 1 && !morte; k++) { i++; const ant = linha(i - 1); morte = (ant[ix.viva_milho] && !v(i, "viva_milho")) || (ant[ix.viva_caupi] && !v(i, "viva_caupi")); }
     $("slider").value = i; desenhar();
     if (morte || i >= n - 1) parar();
   }, 1000 / fps);
 }
-function preparar() { $("slider").max = DADOS.eps[ep].h.length - 1; ir(Math.min(i, DADOS.eps[ep].h.length - 1)); }
+function preparar() { $("slider").max = EP().h.length - 1; ir(Math.min(i, EP().h.length - 1)); }
 $("play").onclick = () => tocando ? parar() : tocar();
 $("vel").onclick = () => { vel = (vel + 1) % VELS.length; $("vel").textContent = "Velocidade " + VELS[vel][1]; if (tocando) { parar(); tocar(); } };
 $("slider").oninput = e => { parar(); ir(+e.target.value); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.key !== " ") return;
+  if (e.target.tagName === "BUTTON" && e.key === " ") return;
+  if (e.key === " ") { e.preventDefault(); tocando ? parar() : tocar(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); parar(); ir(clamp(i + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 24 : 1), 0, EP().h.length - 1)); }
+});
 botoes(); preparar();
 }
 </script>
