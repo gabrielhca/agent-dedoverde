@@ -20,7 +20,7 @@ sys.path.insert(0, str(RAIZ))
 
 from estufa import EstufaEnv, politica_termostato  # noqa: E402
 
-SEED_SECA = 1  # a mesma semente da seção 10 do notebook 02_dqn
+SEED_SECA = 1  # a mesma semente da seção 10 do notebook 02_dqn_v1
 ARQ_MODELO = RAIZ / "resultados" / "1000k_s4242" / "dqn_final.zip"
 ARQ_SAIDA = RAIZ / "resultados" / "episodios" / f"episodio_{SEED_SECA}.json"
 

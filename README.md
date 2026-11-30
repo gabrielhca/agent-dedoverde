@@ -8,12 +8,33 @@ Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computa
 
 ## Como rodar
 
-Os notebooks rodam no **Google Colab**. A primeira célula de cada um clona este repositório e instala as bibliotecas. Abra-os nesta ordem:
+Os notebooks rodam no **Google Colab**. A primeira célula de cada um clona este repositório e instala as bibliotecas.
+
+O projeto tem duas versões da modelagem, e as duas ficam guardadas:
+
+| | Versão 1 | Versão 2 |
+|---|---|---|
+| Ambiente | `EstufaEnv()` (`CONFIG`) | `EstufaEnv(cfg=CONFIG_V2)` |
+| Morte de uma cultura | −100 | −360 (uma safra inteira) |
+| Dia 30 | truncamento | colheita (fim real) |
+| Entradas | 11 | 12 (mais o calendário) |
+| γ | 0,99 | 0,999 |
+| Linhas de base | aleatória, termostato | mais no limite e racionamento |
+
+A versão 2 corrige dois problemas da primeira sem mudar clima, física, tanque nem ações: a recompensa pagava conforto até a plantas que iam morrer, e o γ = 0,99 só enxergava ~4 dias à frente, contra secas de mais de 20 dias.
+
+Abra os notebooks nesta ordem:
 
 1. `notebooks/01_modelagem.ipynb`: o simulador (parâmetros, clima, ambiente) e as linhas de base (aleatória e termostato).
-2. `notebooks/dqn/02_dqn.ipynb`: treino do DQN, curva de aprendizado, comparação com as linhas de base e o episódio de seca. Salva e carrega o modelo no Google Drive (`MyDrive/dedoverde/1000k_s4242`). Se o modelo já estiver lá, ele é carregado em vez de treinar de novo.
-3. `notebooks/03_visualizacao.ipynb`: gera o episódio de seca hora a hora e monta a página animada.
-4. `notebooks/ppo/04_ppo.ipynb`: PPO escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Roda primeiro um teste rápido (20 480 passos) e depois o treino de 1 milhão de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo_1000k_s4242` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
+2. `notebooks/dqn/02_dqn_v1.ipynb`: DQN da versão 1. Treino, curva de aprendizado, comparação com as linhas de base e o episódio de seca. Salva e carrega o modelo no Google Drive (`MyDrive/dedoverde/1000k_s4242`). Se o modelo já estiver lá, ele é carregado em vez de treinar de novo.
+3. `notebooks/03_visualizacao.ipynb`: gera o episódio de seca hora a hora e monta a página animada (versão 1).
+4. `notebooks/ppo/04_ppo_v1.ipynb`: PPO da versão 1, escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Roda primeiro um teste rápido (20 480 passos) e depois o treino de 1 milhão de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo_1000k_s4242` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
+5. `notebooks/dqn/02_dqn_v2.ipynb`: DQN da versão 2, com os mesmos hiperparâmetros da v1 exceto γ = 0,999. Salva no Drive em `MyDrive/dedoverde/v2/dqn_1000k_s4242`.
+6. `notebooks/ppo/04_ppo_v2.ipynb`: PPO da versão 2 (γ = 0,999, recompensa × 0,002). Salva no Drive em `MyDrive/dedoverde/v2/ppo_1000k_s4242` e compara com o DQN v2, por isso rode o `02_dqn_v2` antes.
+
+Os notebooks da versão 2 medem também a **colheita**: média entre as culturas de (viva no dia 30) × (conforto médio no mês), de 0 a 1.
+
+O estudo que levou à versão 2 (como cada recompensa candidata ordena as políticas fixas) é reproduzido por `python scripts/medir_recompensas.py`.
 
 Para gerar o episódio e a página na sua máquina (em CPU, sem GPU):
 
@@ -31,19 +52,24 @@ Para ver a página localmente, abra `docs/estufa/index.html` no navegador.
 
 ```text
 agent-dedoverde/
-├── estufa.py                  # ambiente EstufaEnv, clima e políticas de base (importado pelos notebooks)
+├── estufa.py                  # ambiente EstufaEnv (CONFIG e CONFIG_V2), clima e políticas de base
 ├── notebooks/
 │   ├── 01_modelagem.ipynb     # simulador e linhas de base
 │   ├── 03_visualizacao.ipynb  # episódio de seca e página animada
 │   ├── dqn/
-│   │   └── 02_dqn.ipynb
+│   │   ├── 02_dqn_v1.ipynb
+│   │   └── 02_dqn_v2.ipynb
 │   └── ppo/
-│       └── 04_ppo.ipynb
+│       ├── 04_ppo_v1.ipynb
+│       └── 04_ppo_v2.ipynb
 ├── scripts/
 │   ├── gerar_episodios.py     # roda o episódio de seca com termostato e DQN e grava o JSON
-│   └── montar_pagina.py       # põe o JSON dentro do modelo da página
+│   ├── montar_pagina.py       # põe o JSON dentro do modelo da página
+│   └── medir_recompensas.py   # estudo das recompensas candidatas (origem da versão 2)
 ├── resultados/
-│   ├── 1000k_s4242/           # treino atual: 1 milhão de passos, semente 4242
+│   ├── 1000k_s4242/           # DQN v1: 1 milhão de passos, semente 4242
+│   ├── ppo_1000k_s4242/       # PPO v1
+│   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo_1000k_s4242/), depois do treino
 │   └── episodios/             # episódio de seca hora a hora (JSON)
 ├── web/
 │   └── estufa_modelo.html     # modelo da página, com o marcador __DADOS__
@@ -55,14 +81,14 @@ agent-dedoverde/
 
 ## Resultados
 
-Os resultados atuais estão em `resultados/1000k_s4242/`:
+Os resultados da versão 1 do DQN estão em `resultados/1000k_s4242/` (os do PPO v1, em `resultados/ppo_1000k_s4242/`). Os da versão 2 vão para `resultados/v2/` depois do treino. A pasta do DQN v1 tem:
 
 - `dqn_final.zip`: o modelo do fim do treino (stable-baselines3);
 - `hiper.json`: hiperparâmetros, número de passos, semente e tempo de treino;
 - `treino.monitor.csv` e `curva_aprendizado.png`: retorno e duração de cada episódio de treino;
 - `comparacao.csv`: retorno, água e sobrevivência de cada política em cada um dos 100 climas de teste (sementes 0–99).
 
-Resumo da comparação (100 climas de teste):
+Resumo da comparação da versão 1 (100 climas de teste):
 
 | Política | Retorno médio | Água (L) | Milho sobrevive | Feijão sobrevive |
 |---|---|---|---|---|

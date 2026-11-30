@@ -3,12 +3,17 @@
 Este arquivo reúne o código que antes ficava nas células do notebook único,
 copiado sem alterações, para ser importado pelos notebooks e pelos scripts:
 
-- parâmetros: CULTURAS e CONFIG
+- parâmetros: CULTURAS, CONFIG (versão 1) e CONFIG_V2 (versão 2)
 - clima: gerar_clima e previsao
 - ambiente: NIVEIS, distancia e EstufaEnv
-- políticas de base: politica_aleatoria e politica_termostato
+- políticas de base: politica_aleatoria, politica_termostato,
+  politica_limite e politica_racionamento
 - avaliação: rodar e resumo
 - gráficos: plot_clima e plot_episodio
+
+Versões: EstufaEnv() usa o CONFIG da versão 1, sem nenhuma mudança.
+EstufaEnv(cfg=CONFIG_V2) liga as mudanças da versão 2 (morte custa uma safra,
+dia 30 é a colheita, entrada de calendário).
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -64,6 +69,22 @@ CONFIG = dict(
     pen_energia=(0.3, 0.2),  # peso do aquecimento e da ventilação (máx 0,5)
     pen_agua=(0.1, 1.5),     # custo da água: tanque cheio -> tanque vazio
     pen_morte=100.0,         # por cultura que morre
+)
+
+# ---------------------------------------------------------------
+# Versão 2: a planta precisa chegar viva à colheita (dia 30).
+# Física, clima, tanque e ações são os mesmos da versão 1.
+#   pen_morte : uma safra inteira, 0,5 x 720 = 360, o máximo que uma cultura
+#               ganha em 30 dias; sem desconto, morrer nunca compensa
+#   colheita  : o dia 30 é um fim real (terminated), não um truncamento
+#   calendario: 12ª entrada com o tempo até a colheita (2t/720 - 1)
+# As chaves novas valem False quando ausentes, então o CONFIG fica igual.
+# ---------------------------------------------------------------
+CONFIG_V2 = dict(
+    CONFIG,
+    pen_morte=360.0,
+    colheita=True,
+    calendario=True,
 )
 
 
@@ -147,6 +168,10 @@ class EstufaEnv(gym.Env):
                      x ventilação {0,50,100%}  ->  2^N * 9 ações (36 para N = 2)
     Observação (Box em [-1, 1]): T interna, T externa, tanque, luz, previsão,
                      seno e cosseno da hora, e para cada canteiro umidade e viva/morta.
+                     Com cfg["calendario"], mais uma entrada no fim: o tempo
+                     até a colheita (-1 no início, 1 no dia 30).
+    Fim: morte das duas culturas (terminated). No dia 30, truncated na versão 1;
+         com cfg["colheita"], terminated (a colheita é um fim real).
     """
     metadata = {"render_modes": []}
 
@@ -154,8 +179,11 @@ class EstufaEnv(gym.Env):
         self.culturas, self.cfg = culturas, cfg
         self.n = len(culturas)
         self.max_passos = cfg["dias"] * 24
+        self.calendario = bool(cfg.get("calendario", False))
+        self.colheita = bool(cfg.get("colheita", False))
         self.action_space = spaces.Discrete((2 ** self.n) * 9)
-        self.observation_space = spaces.Box(-1.0, 1.0, shape=(7 + 2 * self.n,), dtype=np.float32)
+        n_obs = 7 + 2 * self.n + int(self.calendario)
+        self.observation_space = spaces.Box(-1.0, 1.0, shape=(n_obs,), dtype=np.float32)
 
     # ---------- ações ----------
     def decodificar(self, a):
@@ -184,13 +212,17 @@ class EstufaEnv(gym.Env):
         ]
         for i in range(self.n):
             o += [self.M[i] / 50 - 1, 2 * self.viva[i] - 1]
+        if self.calendario:
+            o.append(2 * self.t / self.max_passos - 1)
         return np.clip(np.array(o, dtype=np.float32), -1, 1)
 
     def _info(self):
+        # conforto: soma, por cultura, da nota de cada hora viva (1 na faixa ideal,
+        # r_fora*(1 - d) fora dela). Só para medir a colheita; não entra na observação.
         return dict(t=self.t, T_in=self.T_in, T_ext=float(self.clima["T_ext"][self.t]),
                     M=self.M.copy(), tanque=self.tanque, viva=self.viva.copy(),
                     sol=float(self.clima["sol"][self.t]), chuva=float(self.clima["chuva"][self.t]),
-                    prev=self.prev, agua_gasta=self.agua_gasta)
+                    prev=self.prev, agua_gasta=self.agua_gasta, conforto=self.conforto.copy())
 
     # ---------- API Gymnasium ----------
     def reset(self, seed=None, options=None):
@@ -203,6 +235,7 @@ class EstufaEnv(gym.Env):
         self.viva = np.ones(self.n, dtype=bool)
         self.tanque = c["tanque_cap"] * rng.uniform(*c["tanque_ini"])
         self.agua_gasta = 0.0
+        self.conforto = np.zeros(self.n)
         self.prev = previsao(self.clima, self.t, rng, c)
         return self._obs(), self._info()
 
@@ -252,10 +285,9 @@ class EstufaEnv(gym.Env):
                 continue
             d = max(distancia(self.T_in, k["T_ideal"], k["T_crit"]),
                     distancia(self.M[i], k["M_ideal"], k["M_crit"]))
-            if d == 0:
-                r += c["r_ideal"] / self.n
-            else:
-                r += c["r_fora"] * (1 - d) / self.n
+            nota = c["r_ideal"] if d == 0 else c["r_fora"] * (1 - d)
+            self.conforto[i] += nota
+            r += nota / self.n
         r -= c["pen_energia"][0] * aquec + c["pen_energia"][1] * vent
         lo, hi = c["pen_agua"]
         r -= (lo + (hi - lo) * (1 - frac_tanque_antes)) * usado / (self.n * c["irrig_litros"])
@@ -263,8 +295,9 @@ class EstufaEnv(gym.Env):
         # 6) Avança o relógio
         self.t += 1
         self.prev = previsao(self.clima, self.t, self.np_random, c)
-        terminated = not self.viva.any()
-        truncated = self.t >= self.max_passos
+        fim_do_mes = self.t >= self.max_passos
+        terminated = (not self.viva.any()) or (self.colheita and fim_do_mes)
+        truncated = fim_do_mes and not terminated
         info = self._info()
         info["mortes"] = mortes
         return self._obs(), float(r), terminated, truncated, info
@@ -285,6 +318,44 @@ def politica_termostato(env, obs, info):
     return env.codificar(irr, i_aquec, i_vent)
 
 
+def _temperatura_termostato(T):
+    """A regra de temperatura do termostato: (nível do aquecimento, nível da ventilação)."""
+    return (2 if T < 23 else (1 if T < 25 else 0)), (2 if T > 28 else (1 if T > 26.5 else 0))
+
+
+MARGEM_LIMITE = 4          # pontos de umidade acima da borda crítica de baixo
+RACION_RESERVA = 700.0     # litros: abaixo disso, o racionamento rega no limite
+RACION_PREV = 0.5          # previsão acima disso: vem chuva, pode regar com conforto
+
+
+def politica_limite(env, obs, info):
+    """Temperatura igual ao termostato; irriga só quando a umidade chega a
+    MARGEM_LIMITE pontos da borda crítica de baixo (milho 30 %, caupi 25 %).
+    Mantém as plantas vivas gastando pouca água, mas fora da faixa ideal."""
+    i_aquec, i_vent = _temperatura_termostato(info["T_in"])
+    irr = [int(info["M"][i] < k["M_crit"][0] + MARGEM_LIMITE) for i, k in enumerate(env.culturas)]
+    return env.codificar(irr, i_aquec, i_vent)
+
+
+def politica_racionamento(env, obs, info):
+    """Usa só o que o agente observa (tanque, previsão, umidade, temperatura),
+    sem saber quantos dias faltam. Temperatura igual ao termostato.
+    Irrigação de conforto (como o termostato) se o tanque passa de RACION_RESERVA
+    ou a previsão passa de RACION_PREV; senão, irrigação no limite.
+    Os dois números foram ajustados nas sementes 1000–1099, fora do teste."""
+    i_aquec, i_vent = _temperatura_termostato(info["T_in"])
+    folga = info["tanque"] > RACION_RESERVA or info["prev"] > RACION_PREV
+    irr = [int(info["M"][i] < (k["M_ideal"][0] + 5 if folga else k["M_crit"][0] + MARGEM_LIMITE))
+           for i, k in enumerate(env.culturas)]
+    return env.codificar(irr, i_aquec, i_vent)
+
+
+def colheita(info, env):
+    """Régua do cenário (c), independente da recompensa: média entre as culturas de
+    (viva no fim) x (conforto médio nas horas do mês). Vai de 0 a 1."""
+    return float(np.mean(info["viva"] * info["conforto"] / env.max_passos))
+
+
 def rodar(env, politica, n_episodios=100, seed=0, guardar=False):
     """Roda episódios e devolve métricas por episódio (e, se pedido, a trajetória do último)."""
     res, traj = [], []
@@ -301,16 +372,19 @@ def rodar(env, politica, n_episodios=100, seed=0, guardar=False):
             if guardar:
                 traj.append(dict(info, acao=a, r=r))
         res.append(dict(retorno=G, passos=passos, agua=info["agua_gasta"],
-                        vivas=int(info["viva"].sum()),
+                        vivas=int(info["viva"].sum()), colheita=colheita(info, env),
                         **{f"viva_{k['nome']}": bool(info["viva"][i]) for i, k in enumerate(env.culturas)}))
     return res, traj
 
 
-def resumo(nome, res, env):
+def resumo(nome, res, env, mostrar_colheita=False):
     r = np.array([x["retorno"] for x in res])
     linha = f"{nome:12s} retorno {r.mean():8.1f} ± {r.std():6.1f} | água {np.mean([x['agua'] for x in res]):6.0f} L"
     for k in env.culturas:
         linha += f" | {k['nome']} sobrevive {100*np.mean([x['viva_'+k['nome']] for x in res]):5.1f}%"
+    if mostrar_colheita:
+        linha += (f" | as duas vivas {sum(x['vivas'] == env.n for x in res):3d}"
+                  f" | colheita {np.mean([x['colheita'] for x in res]):.3f}")
     print(linha)
 
 

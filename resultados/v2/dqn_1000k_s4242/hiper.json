@@ -1,0 +1,62 @@
+{
+  "learning_rate": 0.0001,
+  "buffer_size": 50000,
+  "learning_starts": 1000,
+  "batch_size": 32,
+  "gamma": 0.999,
+  "train_freq": 4,
+  "gradient_steps": 1,
+  "target_update_interval": 1000,
+  "exploration_fraction": 0.06,
+  "exploration_initial_eps": 1.0,
+  "exploration_final_eps": 0.01,
+  "policy_kwargs": {
+    "net_arch": [
+      64,
+      64
+    ]
+  },
+  "total_passos": 1000000,
+  "seed": 4242,
+  "minutos": 20.223085951805114,
+  "versao": 2,
+  "cfg": {
+    "dias": 30,
+    "tanque_cap": 1500.0,
+    "tanque_ini": [
+      0.5,
+      0.9
+    ],
+    "irrig_litros": 25.0,
+    "irrig_umid": 8.0,
+    "area_captacao": 20.0,
+    "T_ext_media": 18.0,
+    "T_ext_amp": 8.0,
+    "p_seco_seco": 0.85,
+    "p_umido_umido": 0.7,
+    "p_chuva_umido": 0.7,
+    "p_chuva_seco": 0.05,
+    "prev_horizonte": 48,
+    "prev_ruido": 0.15,
+    "k_perda": 0.15,
+    "k_vent": 0.6,
+    "ganho_aquec": 3.0,
+    "ganho_solar": 1.5,
+    "et_base": 0.3,
+    "et_sol": 1.5,
+    "et_calor": 0.05,
+    "r_ideal": 1.0,
+    "r_fora": 0.6,
+    "pen_energia": [
+      0.3,
+      0.2
+    ],
+    "pen_agua": [
+      0.1,
+      1.5
+    ],
+    "pen_morte": 360.0,
+    "colheita": true,
+    "calendario": true
+  }
+}
