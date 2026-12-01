@@ -33,7 +33,7 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .fatos span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
 .fatos b{color:var(--ink);font-weight:600}
 
-/* barra de escolhas: clima, política, modo do PPO */
+/* barra de escolhas: clima e política */
 .barra{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 14px;padding:8px 14px;margin-bottom:18px;border-radius:18px}
 .campo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .barra .seg{padding:2px}.barra .seg button{min-height:30px}
@@ -46,7 +46,6 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .seg .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 .seg .ver{font:700 11px "Source Sans 3",sans-serif;letter-spacing:.04em;padding:0 6px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
 .seg .div{width:1px;align-self:stretch;margin:5px 4px;background:var(--line)}
-.campo .modo{display:flex;align-items:center;gap:10px;margin-left:auto}
 
 /* grade: sensores | cena + linha do tempo | o que acontece + o que a rede pensa */
 .grid{display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr) 340px;
@@ -153,7 +152,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
 @media(max-width:860px){
   .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "stats" "side" "chart"}
   .stats{flex-direction:column}
-  .campo .modo{margin-left:0}
 }
 @media(max-width:560px){
   .barra{grid-template-columns:minmax(0,1fr);gap:4px}.barra .rot:not(:first-child){margin-top:6px}
@@ -177,8 +175,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
   <nav class="card barra" aria-label="Política que controla a estufa">
     <span class="rot">Regras fixas</span><div class="campo"><div class="seg" id="polRegras" role="group" aria-label="Regras fixas"></div></div>
     <span class="rot">DQN</span><div class="campo"><div class="seg" id="polDqn" role="group" aria-label="DQN"></div></div>
-    <span class="rot">PPO</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO"></div>
-      <div class="modo"><span class="rot">Modo do PPO</span><div class="seg" id="modos" role="group" aria-label="Como o PPO escolhe a ação"></div></div></div>
+    <span class="rot">PPO</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO"></div></div>
   </nav>
 
   <div class="grid">
@@ -251,7 +248,7 @@ const GRUPOS = [["regras", "Regras fixas", "var(--regra)"], ["v1", "Versão 1", 
 const COR_GRUPO = Object.fromEntries(GRUPOS.map(([g, , c]) => [g, c]));
 const NIVEL_COR = {ruim: "var(--alerta)", "médio": "var(--milho)", otimista: "var(--verde)"};
 const META = Object.fromEntries(DADOS.politicas.map(p => [p.id, p]));
-let cl = 0, pid = "termostato", modo = "guloso", i = 0, tocando = false, vel = 0, timer = null;
+let cl = 0, pid = "termostato", i = 0, tocando = false, vel = 0, timer = null;
 const VELS = [[1, "1×", 8], [4, "4×", 12], [12, "12×", 16]];
 const NIV = ["desligado", "50%", "100%"];
 const nivel = x => x >= 1 ? 2 : x >= 0.5 ? 1 : 0;
@@ -267,15 +264,15 @@ const tagGrupo = p => `<span class="tag" style="--c:${COR_GRUPO[p.grupo]}">${p.g
 
 function hora(t) { const h = t - 1; return {dia: Math.floor(h / 24) + 1, hh: h % 24}; }
 
-/* ---------- escolhas: clima, política, modo ---------- */
+/* ---------- escolhas: clima e política ---------- */
 function escolher(novo) {
-  const p = META[novo]; pid = novo; if (p.modo) modo = p.modo;
+  pid = novo;
   i = 0; parar(); botoes(); preparar();
 }
 function botoes() {
   $("climas").innerHTML = DADOS.climas.map((c, k) => `<button aria-pressed="${k === cl}" data-k="${k}" style="--c:${NIVEL_COR[c.nivel]}" title="clima ${c.nivel}"><span class="dot"></span>${c.titulo}</button>`).join("");
   $("climas").querySelectorAll("button").forEach(b => b.onclick = () => { cl = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
-  // política: três linhas (regras fixas, DQN, PPO); o PPO aparece uma vez por versão e o modo fica no fim da linha
+  // política: três linhas (regras fixas, DQN, PPO); o PPO aparece uma vez por versão
   const atual = M_();
   const linhaDe = p => p.grupo === "regras" ? "polRegras" : p.nome === "DQN" ? "polDqn" : "polPpo";
   ["polRegras", "polDqn", "polPpo"].forEach(id => {
@@ -287,15 +284,8 @@ function botoes() {
     $(id).innerHTML = bts.join("");
     $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
       const op = DADOS.politicas.filter(p => p.grupo === b.dataset.g && p.nome === b.dataset.n);
-      escolher((op.find(p => p.modo === modo) || op[0]).id);
+      escolher(op[0].id);
     });
-  });
-  // modo do PPO: sempre no mesmo lugar; desativado quando a política não é um PPO
-  const temModo = !!atual.modo;
-  $("modos").innerHTML = ["guloso", "sorteando"].map(m => `<button aria-pressed="${temModo && m === atual.modo}" data-m="${m}" ${temModo ? "" : "disabled"}>${m}</button>`).join("");
-  $("modos").title = temModo ? "" : "Só vale para os PPO";
-  $("modos").querySelectorAll("button").forEach(b => b.onclick = () => {
-    escolher(DADOS.politicas.find(p => p.grupo === atual.grupo && p.nome === atual.nome && p.modo === b.dataset.m).id);
   });
   const c = DADOS.climas[cl];
   $("climas").title = c.desc;
@@ -432,7 +422,7 @@ function estadoUmid(M, k) {
 
 function legenda() {
   const L = [], E = EP(), P = M_();
-  $("pol").innerHTML = `${tagGrupo(P)} <b>${P.nome}${P.modo ? " · " + P.modo : ""}:</b> ${P.desc}`;
+  $("pol").innerHTML = `${tagGrupo(P)} <b>${P.nome}:</b> ${P.desc}`;
   const sol = v(i, "sol"), chuva = v(i, "chuva"), prev = v(i, "prev");
   const ceu = chuva > 0 ? `chovendo ${fmt(chuva)} mm/h: enche o tanque` : sol > 0.6 ? "sol forte: aquece a estufa e seca a terra" : sol > 0.05 ? "sol fraco" : "noite: a estufa esfria";
   const pv = prev > 0.5 ? "chuva provável nas próximas 48 h" : prev < 0.2 ? "quase nada de chuva nas próximas 48 h" : "talvez chova nas próximas 48 h";
@@ -481,9 +471,8 @@ function painelQ() {
     const ehQ = P.tipo === "q", amp = ehQ ? ((hi - lo) || 1) : 1;
     const linhaA = ([b, val]) => `<div class="qrow ${b === a ? "best" : ""}"><span>${rotulo(b)}</span><span class="qbar"><i style="width:${Math.max(4, 100 * (ehQ ? (val - lo) / amp : val))}%"></i></span><span>${ehQ ? fmt(val) : fmt(100 * val, 0) + "%"}</span></div>`;
     let h = `<h3>${ehQ ? "O que a rede pensa" : "O que o ator prefere"} <span style="color:var(--mut2);font-weight:500">· top 5 de 36</span></h3>` + top.map(linhaA).join("");
-    if (!top.some(([b]) => b === a)) h += `<p class="note">Sorteou uma ação fora do top 5: <b style="color:var(--ink)">${rotulo(a)}</b>.</p>`;
     h += ehQ ? `<p class="note">Q̂ = quanto a rede espera ganhar (descontado) se fizer a ação agora. A destacada é a escolhida. Barras medidas a partir da pior ação (${fmt(lo)}).</p>`
-             : `<p class="note">Chance que o ator dá a cada um dos 36 pacotes. ${P.modo === "guloso" ? "O guloso pega sempre o mais provável: quando a chance de regar o feijão se espalha por muitos pacotes, nenhum deles ganha." : "Sorteando, a ação sai dessas chances, como no treino; a destacada é a sorteada."}</p>`;
+             : `<p class="note">Chance que o ator dá a cada um dos 36 pacotes. O PPO pega sempre o mais provável (o destacado).</p>`;
     $("q").innerHTML = h; return;
   }
   // ator fatorado: quatro decisões
@@ -493,7 +482,7 @@ function painelQ() {
   $("q").innerHTML = `<h3>O que o ator decide <span style="color:var(--mut2);font-weight:500">· 4 decisões separadas</span></h3>`
     + irr("milho", pm, v(i, "irr_milho")) + irr("feijão", pc, v(i, "irr_caupi"))
     + tres("aquecedor", [a0, a1, a2], "var(--fogo)", nivel(v(i, "aquec"))) + tres("ventilação", [v0, v1, v2], "#7fc3f2", nivel(v(i, "vent")))
-    + `<p class="note">${P.modo === "guloso" ? "O guloso só rega um canteiro se a chance passa de 50% (o risco na barra). A cabeça do feijão aprendeu uma chance baixa em quase todas as horas: sorteando, isso dá uma rega de vez em quando; no argmax, nunca." : "Sorteando, cada decisão sai da sua chance: uma chance de 10% por hora rega o feijão mais ou menos a cada 10 horas."}</p>`;
+    + `<p class="note">Cada decisão tem a sua chance, e o PPO pega a mais provável de cada uma: só rega um canteiro se a chance passa de 50% (o risco na barra).</p>`;
 }
 
 /* ---------- linha do tempo ---------- */

@@ -4,7 +4,7 @@ Uma estufa com dois canteiros (milho e feijão), simulada como ambiente Gymnasiu
 
 Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computação, UFU).
 
-**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três climas de teste (seca, médio e chuvoso), com as regras fixas, os agentes da versão 1 (DQN, PPO) e os da versão 2 (DQN, PPO, PPO fatorado; os PPO guloso e sorteando), hora a hora, e uma tabela com todos os experimentos.
+**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três climas de teste (seca, médio e chuvoso), com as regras fixas, os agentes da versão 1 (DQN, PPO, PPO fatorado) e os da versão 2 (DQN, PPO, PPO fatorado), hora a hora, e uma tabela com todos os experimentos.
 
 ## Como rodar
 
@@ -32,8 +32,19 @@ Abra os notebooks nesta ordem:
 5. `notebooks/dqn/02_dqn_v2.ipynb`: DQN da versão 2, com os mesmos hiperparâmetros da v1 exceto γ = 0,999. Salva no Drive em `MyDrive/dedoverde/v2/dqn_1000k_s4242`.
 6. `notebooks/ppo/04_ppo_v2.ipynb`: PPO da versão 2 (γ = 0,999, recompensa × 0,002). Salva no Drive em `MyDrive/dedoverde/v2/ppo` e compara com o DQN v2, por isso rode o `02_dqn_v2` antes.
 7. `notebooks/ppo/04_ppo_v2_fatorado.ipynb`: o PPO da versão 2 com ator fatorado. O ambiente e os hiperparâmetros são os mesmos do `04_ppo_v2`; só o ator muda: em vez de 36 saídas, quatro distribuições (irriga milho, irriga caupi, aquecimento, ventilação), e a política gulosa pega o argmax de cada uma. Salva no Drive em `MyDrive/dedoverde/v2/ppo_fatorado` e compara com o DQN v2 e com o PPO v2 não fatorado, por isso rode o `02_dqn_v2` e o `04_ppo_v2` antes.
+8. `notebooks/ppo/04_ppo_v1_fatorado.ipynb`: a mesma troca de ator na versão 1. O ambiente e os hiperparâmetros são os mesmos do `04_ppo_v1`. Salva no Drive em `MyDrive/dedoverde/ppo_fatorado` e compara com o DQN v1 e com o PPO v1 não fatorado, por isso rode o `02_dqn_v1` e o `04_ppo_v1` antes.
 
-Os notebooks da versão 2 medem também a **colheita**: média entre as culturas de (viva no dia 30) × (conforto médio no mês), de 0 a 1.
+Os notebooks da versão 2 e o `04_ppo_v1_fatorado` medem também a **colheita**: média entre as culturas de (viva no dia 30) × (conforto médio no mês), de 0 a 1.
+
+Colheita nos 100 climas de teste (entre parênteses, em quantos climas as duas culturas chegam vivas ao dia 30), com a política gulosa de cada agente:
+
+| | versão 1 | versão 2 |
+|---|---|---|
+| DQN | 0,509 (46) | 0,543 (75) |
+| PPO, 36 ações | 0,671 (82) | 0,541 (89) |
+| PPO fatorado | **0,709** (80) | 0,679 (80) |
+
+As regras fixas, para comparar: racionamento 0,755 (90), termostato 0,662 (68), no limite 0,209 (96).
 
 O estudo que levou à versão 2 (como cada recompensa candidata ordena as políticas fixas) é reproduzido por `python scripts/medir_recompensas.py`.
 
@@ -62,6 +73,7 @@ agent-dedoverde/
 │   │   └── 02_dqn_v2.ipynb
 │   └── ppo/
 │       ├── 04_ppo_v1.ipynb
+│       ├── 04_ppo_v1_fatorado.ipynb   # PPO v1 com ator fatorado (4 cabeças)
 │       ├── 04_ppo_v2.ipynb
 │       └── 04_ppo_v2_fatorado.ipynb   # PPO v2 com ator fatorado (4 cabeças)
 ├── scripts/
@@ -70,7 +82,8 @@ agent-dedoverde/
 │   └── medir_recompensas.py   # estudo das recompensas candidatas (origem da versão 2)
 ├── resultados/
 │   ├── 1000k_s4242/           # DQN v1: 1 milhão de passos, semente 4242
-│   ├── ppo/       # PPO v1, semente 4242
+│   ├── ppo/                   # PPO v1, semente 4242
+│   ├── ppo_fatorado/          # PPO v1 com ator fatorado, semente 4242
 │   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo/, ppo_fatorado/)
 │   └── episodios/             # os 3 climas hora a hora, todas as políticas (JSON)
 ├── web/

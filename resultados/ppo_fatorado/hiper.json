@@ -1,0 +1,66 @@
+{
+  "n_envs": 8,
+  "n_passos": 256,
+  "lr": 0.00025,
+  "anneal_lr": true,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "K": 4,
+  "n_minilotes": 4,
+  "eps_clip": 0.2,
+  "clip_vloss": true,
+  "c1": 0.5,
+  "c2": 0.01,
+  "max_grad_norm": 0.5,
+  "norm_adv": true,
+  "escala_r": 0.01,
+  "modo_vantagem": "gae",
+  "total_passos": 3000000,
+  "seed": 4242,
+  "minutos": 29.96541579167048,
+  "versao": 1,
+  "ator": "fatorado",
+  "partes": [
+    2,
+    2,
+    3,
+    3
+  ],
+  "cfg": {
+    "dias": 30,
+    "tanque_cap": 1500.0,
+    "tanque_ini": [
+      0.5,
+      0.9
+    ],
+    "irrig_litros": 25.0,
+    "irrig_umid": 8.0,
+    "area_captacao": 20.0,
+    "T_ext_media": 18.0,
+    "T_ext_amp": 8.0,
+    "p_seco_seco": 0.85,
+    "p_umido_umido": 0.7,
+    "p_chuva_umido": 0.7,
+    "p_chuva_seco": 0.05,
+    "prev_horizonte": 48,
+    "prev_ruido": 0.15,
+    "k_perda": 0.15,
+    "k_vent": 0.6,
+    "ganho_aquec": 3.0,
+    "ganho_solar": 1.5,
+    "et_base": 0.3,
+    "et_sol": 1.5,
+    "et_calor": 0.05,
+    "r_ideal": 1.0,
+    "r_fora": 0.6,
+    "pen_energia": [
+      0.3,
+      0.2
+    ],
+    "pen_agua": [
+      0.1,
+      1.5
+    ],
+    "pen_morte": 100.0
+  }
+}

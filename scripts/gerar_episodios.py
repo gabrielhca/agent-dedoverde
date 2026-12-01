@@ -7,8 +7,8 @@ Climas (sementes do teste, 0–99):
 
 Políticas:
   regras fixas (ambiente v2): termostato, racionamento, no limite;
-  versão 1 (ambiente v1): DQN v1, PPO v1 (guloso e sorteando);
-  versão 2 (ambiente v2): DQN v2, PPO v2 (guloso e sorteando), PPO fatorado (guloso e sorteando).
+  versão 1 (ambiente v1): DQN v1, PPO v1, PPO fatorado;
+  versão 2 (ambiente v2): DQN v2, PPO v2, PPO fatorado.
 
 Clima, física, tanque e ações são iguais nas duas versões: a mesma semente dá o mesmo
 clima. Muda a recompensa (morte −100 na v1, −360 na v2), então retorno só se compara
@@ -199,10 +199,10 @@ def main():
     dqn2 = DQN.load(RAIZ / "resultados" / "v2" / "dqn_1000k_s4242" / "dqn_final.zip", device="cpu")
     ppo1 = carregar_ppo("ppo", n1, 36)
     ppo2 = carregar_ppo("v2/ppo", n2, 36)
+    fat1 = carregar_ppo("ppo_fatorado", n1, sum(PARTES))
     fat = carregar_ppo("v2/ppo_fatorado", n2, sum(PARTES))
 
-    GULOSO = "Guloso: sempre a ação mais provável do ator (argmax)."
-    SORT = f"Sorteando: a ação sai da distribuição do ator, como no treino (sorteio com semente {SEMENTE_SORTEIO})."
+    GULOSO = "Escolhe sempre a ação mais provável do ator."
     # (id, nome, grupo, versão, modo, tipo do que a rede pensa, descrição, ambiente, política)
     politicas = [
         ("termostato", "Termostato", "regras", 2, None, None,
@@ -217,23 +217,19 @@ def main():
         ("dqn1", "DQN", "v1", 1, None, "q",
          "DQN da versão 1 (1 milhão de passos, γ = 0,99, morte −100). Escolhe sempre a ação de maior Q.",
          env1, pol_dqn(dqn1)),
-        ("ppo1", "PPO", "v1", 1, "guloso", "p", "PPO da versão 1 (36 ações, γ = 0,99). " + GULOSO,
+        ("ppo1", "PPO", "v1", 1, None, "p", "PPO da versão 1 (36 ações, γ = 0,99). " + GULOSO,
          env1, pol_ppo(ppo1)),
-        ("ppo1s", "PPO", "v1", 1, "sorteando", "p", "PPO da versão 1 (36 ações, γ = 0,99). " + SORT,
-         env1, pol_ppo(ppo1, True)),
+        ("fat1", "PPO fatorado", "v1", 1, None, "pf",
+         "PPO da versão 1 com ator fatorado: quatro decisões separadas em vez de 36 pacotes. "
+         "Escolhe sempre a opção mais provável de cada uma.", env1, pol_fatorado(fat1)),
         ("dqn2", "DQN", "v2", 2, None, "q",
          "DQN da versão 2 (γ = 0,999, morte −360, colheita no dia 30, calendário). Escolhe sempre a ação de maior Q.",
          env2, pol_dqn(dqn2)),
-        ("ppo2", "PPO", "v2", 2, "guloso", "p", "PPO da versão 2 (36 ações, γ = 0,999). " + GULOSO,
+        ("ppo2", "PPO", "v2", 2, None, "p", "PPO da versão 2 (36 ações, γ = 0,999). " + GULOSO,
          env2, pol_ppo(ppo2)),
-        ("ppo2s", "PPO", "v2", 2, "sorteando", "p", "PPO da versão 2 (36 ações, γ = 0,999). " + SORT,
-         env2, pol_ppo(ppo2, True)),
-        ("fat", "PPO fatorado", "v2", 2, "guloso", "pf",
+        ("fat", "PPO fatorado", "v2", 2, None, "pf",
          "PPO da versão 2 com ator fatorado: quatro decisões separadas em vez de 36 pacotes. "
-         "Guloso: o argmax de cada uma.", env2, pol_fatorado(fat)),
-        ("fats", "PPO fatorado", "v2", 2, "sorteando", "pf",
-         "PPO da versão 2 com ator fatorado: quatro decisões separadas em vez de 36 pacotes. " + SORT,
-         env2, pol_fatorado(fat, True)),
+         "Escolhe sempre a opção mais provável de cada uma.", env2, pol_fatorado(fat)),
     ]
 
     climas = []
