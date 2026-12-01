@@ -28,10 +28,10 @@ Abra os notebooks nesta ordem:
 1. `notebooks/01_modelagem.ipynb`: o simulador (parâmetros, clima, ambiente) e as linhas de base (aleatória e termostato).
 2. `notebooks/dqn/02_dqn_v1.ipynb`: DQN da versão 1. Treino, curva de aprendizado, comparação com as linhas de base e o episódio de seca. Salva e carrega o modelo no Google Drive (`MyDrive/dedoverde/1000k_s4242`). Se o modelo já estiver lá, ele é carregado em vez de treinar de novo.
 3. `notebooks/03_visualizacao.ipynb`: gera o episódio de seca hora a hora e monta a página animada (versão 1).
-4. `notebooks/ppo/04_ppo_v1.ipynb`: PPO da versão 1, escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Roda primeiro um teste rápido (20 480 passos) e depois o treino de 1 milhão de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo_1000k_s4242` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
+4. `notebooks/ppo/04_ppo_v1.ipynb`: PPO da versão 1, escrito em PyTorch a partir do notebook `4_ppo` da disciplina. Tem um teste rápido opcional (20 480 passos, `RODAR_TESTE`) e o treino de 3 milhões de passos (semente 4242), em CPU. Salva no Drive em `MyDrive/dedoverde/ppo` (`ppo_final.pt`, `episodios.csv`, `atualizacoes.csv`, `hiper.json`); se o modelo já estiver lá, carrega em vez de treinar. No fim compara aleatória, termostato, DQN (lido de `MyDrive/dedoverde/1000k_s4242`) e PPO nos 100 climas de teste, desenha a curva de aprendizado DQN × PPO e o episódio de seca do PPO.
 5. `notebooks/dqn/02_dqn_v2.ipynb`: DQN da versão 2, com os mesmos hiperparâmetros da v1 exceto γ = 0,999. Salva no Drive em `MyDrive/dedoverde/v2/dqn_1000k_s4242`.
-6. `notebooks/ppo/04_ppo_v2.ipynb`: PPO da versão 2 (γ = 0,999, recompensa × 0,002). Salva no Drive em `MyDrive/dedoverde/v2/ppo_1000k_s4242` e compara com o DQN v2, por isso rode o `02_dqn_v2` antes.
-7. `notebooks/ppo/04_ppo_v2_fatorado.ipynb`: o PPO da versão 2 com ator fatorado. O ambiente e os hiperparâmetros são os mesmos do `04_ppo_v2`; só o ator muda: em vez de 36 saídas, quatro distribuições (irriga milho, irriga caupi, aquecimento, ventilação), e a política gulosa pega o argmax de cada uma. Salva no Drive em `MyDrive/dedoverde/v2/ppo_fatorado_1000k_s4242` e compara com o DQN v2 e com o PPO v2 não fatorado, por isso rode o `02_dqn_v2` e o `04_ppo_v2` antes.
+6. `notebooks/ppo/04_ppo_v2.ipynb`: PPO da versão 2 (γ = 0,999, recompensa × 0,002). Salva no Drive em `MyDrive/dedoverde/v2/ppo` e compara com o DQN v2, por isso rode o `02_dqn_v2` antes.
+7. `notebooks/ppo/04_ppo_v2_fatorado.ipynb`: o PPO da versão 2 com ator fatorado. O ambiente e os hiperparâmetros são os mesmos do `04_ppo_v2`; só o ator muda: em vez de 36 saídas, quatro distribuições (irriga milho, irriga caupi, aquecimento, ventilação), e a política gulosa pega o argmax de cada uma. Salva no Drive em `MyDrive/dedoverde/v2/ppo_fatorado` e compara com o DQN v2 e com o PPO v2 não fatorado, por isso rode o `02_dqn_v2` e o `04_ppo_v2` antes.
 
 Os notebooks da versão 2 medem também a **colheita**: média entre as culturas de (viva no dia 30) × (conforto médio no mês), de 0 a 1.
 
@@ -70,8 +70,8 @@ agent-dedoverde/
 │   └── medir_recompensas.py   # estudo das recompensas candidatas (origem da versão 2)
 ├── resultados/
 │   ├── 1000k_s4242/           # DQN v1: 1 milhão de passos, semente 4242
-│   ├── ppo_1000k_s4242/       # PPO v1
-│   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo_1000k_s4242/, ppo_fatorado_1000k_s4242/)
+│   ├── ppo/       # PPO v1, semente 4242
+│   ├── v2/                    # versão 2 (dqn_1000k_s4242/, ppo/, ppo_fatorado/)
 │   └── episodios/             # os 3 climas hora a hora, todas as políticas (JSON)
 ├── web/
 │   └── estufa_modelo.html     # modelo da página, com o marcador __DADOS__
@@ -83,7 +83,7 @@ agent-dedoverde/
 
 ## Resultados
 
-Os resultados da versão 1 do DQN estão em `resultados/1000k_s4242/` (os do PPO v1, em `resultados/ppo_1000k_s4242/`). Os da versão 2 vão para `resultados/v2/` depois do treino. A pasta do DQN v1 tem:
+Os resultados da versão 1 do DQN estão em `resultados/1000k_s4242/` (os do PPO v1, em `resultados/ppo/`). Os da versão 2 vão para `resultados/v2/` depois do treino. A pasta do DQN v1 tem:
 
 - `dqn_final.zip`: o modelo do fim do treino (stable-baselines3);
 - `hiper.json`: hiperparâmetros, número de passos, semente e tempo de treino;

@@ -197,9 +197,9 @@ def main():
     n1, n2 = env1.observation_space.shape[0], env2.observation_space.shape[0]
     dqn1 = DQN.load(RAIZ / "resultados" / "1000k_s4242" / "dqn_final.zip", device="cpu")
     dqn2 = DQN.load(RAIZ / "resultados" / "v2" / "dqn_1000k_s4242" / "dqn_final.zip", device="cpu")
-    ppo1 = carregar_ppo("ppo_1000k_s4242", n1, 36)
-    ppo2 = carregar_ppo("v2/ppo_1000k_s4242", n2, 36)
-    fat = carregar_ppo("v2/ppo_fatorado_1000k_s4242", n2, sum(PARTES))
+    ppo1 = carregar_ppo("ppo", n1, 36)
+    ppo2 = carregar_ppo("v2/ppo", n2, 36)
+    fat = carregar_ppo("v2/ppo_fatorado", n2, sum(PARTES))
 
     GULOSO = "Guloso: sempre a ação mais provável do ator (argmax)."
     SORT = f"Sorteando: a ação sai da distribuição do ator, como no treino (sorteio com semente {SEMENTE_SORTEIO})."

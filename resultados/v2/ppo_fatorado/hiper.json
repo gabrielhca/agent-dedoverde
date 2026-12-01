@@ -15,10 +15,17 @@
   "norm_adv": true,
   "escala_r": 0.002,
   "modo_vantagem": "gae",
-  "total_passos": 1000000,
+  "total_passos": 3000000,
   "seed": 4242,
-  "minutos": 3.3563318173090617,
+  "minutos": 20.487781051794688,
   "versao": 2,
+  "ator": "fatorado",
+  "partes": [
+    2,
+    2,
+    3,
+    3
+  ],
   "cfg": {
     "dias": 30,
     "tanque_cap": 1500.0,
