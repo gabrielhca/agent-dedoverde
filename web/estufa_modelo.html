@@ -10,7 +10,7 @@
 /* Painel de supervisão escuro: a estufa no centro, leituras dos sensores à esquerda,
    o que acontece (e o que a rede pensa) à direita, atuadores embaixo da cena,
    e o episódio inteiro numa linha do tempo.
-   Escolhe-se o clima (ruim, médio, otimista) e a política (regras fixas, versão 1, versão 2). */
+   Escolhe-se o clima (secas de 16, 19 e 21 dias) e a política (regras fixas, DQN, PPO de 36 ações, PPO fatorado; versões 1 e 2). */
 :root{color-scheme:dark;
   --bg:#0b1310;--bg2:#0f1915;--card:#131e1a;--card2:#18251f;--line:#24332c;--ink:#e6eee9;--mut:#8ea39a;--mut2:#5f746b;
   --verde:#5bbf82;--verde-esc:#2f7a4f;--milho:#e3a53a;--feijao:#6cc48a;--agua:#4b9fe6;--fogo:#ec7a3c;--alerta:#e0603a;--sombra:rgba(0,0,0,.35);
@@ -175,7 +175,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
   <nav class="card barra" aria-label="Política que controla a estufa">
     <span class="rot">Regras fixas</span><div class="campo"><div class="seg" id="polRegras" role="group" aria-label="Regras fixas"></div></div>
     <span class="rot">DQN</span><div class="campo"><div class="seg" id="polDqn" role="group" aria-label="DQN"></div></div>
-    <span class="rot">PPO</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO"></div></div>
+    <span class="rot">PPO, 36 ações</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO, 36 ações"></div></div>
+    <span class="rot">PPO fatorado</span><div class="campo"><div class="seg" id="polFat" role="group" aria-label="PPO fatorado"></div></div>
   </nav>
 
   <div class="grid">
@@ -246,7 +247,7 @@ const ix = {}; DADOS.cols.forEach((c, i) => ix[c] = i);
 const CAP = DADOS.tanque_cap;
 const GRUPOS = [["regras", "Regras fixas", "var(--regra)"], ["v1", "Versão 1", "var(--v1)"], ["v2", "Versão 2", "var(--v2)"]];
 const COR_GRUPO = Object.fromEntries(GRUPOS.map(([g, , c]) => [g, c]));
-const NIVEL_COR = {ruim: "var(--alerta)", "médio": "var(--milho)", otimista: "var(--verde)"};
+const NIVEL_COR = {ruim: "var(--alerta)", "médio": "var(--milho)", leve: "var(--verde)"};
 const META = Object.fromEntries(DADOS.politicas.map(p => [p.id, p]));
 let cl = 0, pid = "termostato", i = 0, tocando = false, vel = 0, timer = null;
 const VELS = [[1, "1×", 8], [4, "4×", 12], [12, "12×", 16]];
@@ -272,14 +273,14 @@ function escolher(novo) {
 function botoes() {
   $("climas").innerHTML = DADOS.climas.map((c, k) => `<button aria-pressed="${k === cl}" data-k="${k}" style="--c:${NIVEL_COR[c.nivel]}" title="clima ${c.nivel}"><span class="dot"></span>${c.titulo}</button>`).join("");
   $("climas").querySelectorAll("button").forEach(b => b.onclick = () => { cl = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
-  // política: três linhas (regras fixas, DQN, PPO); o PPO aparece uma vez por versão
+  // política: quatro linhas (regras fixas, DQN, PPO de 36 ações, PPO fatorado), uma dupla v1/v2 em cada agente
   const atual = M_();
-  const linhaDe = p => p.grupo === "regras" ? "polRegras" : p.nome === "DQN" ? "polDqn" : "polPpo";
-  ["polRegras", "polDqn", "polPpo"].forEach(id => {
+  const linhaDe = p => p.grupo === "regras" ? "polRegras" : p.nome === "DQN" ? "polDqn" : p.nome === "PPO fatorado" ? "polFat" : "polPpo";
+  ["polRegras", "polDqn", "polPpo", "polFat"].forEach(id => {
     const vistos = new Set(), bts = [];
     DADOS.politicas.filter(p => linhaDe(p) === id).forEach(p => {
       const k = p.grupo + "|" + p.nome; if (vistos.has(k)) return; vistos.add(k);
-      bts.push(`<button aria-pressed="${atual.grupo === p.grupo && atual.nome === p.nome}" data-g="${p.grupo}" data-n="${p.nome}">${p.nome}${p.grupo === "regras" ? "" : ` <span class="ver" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo}</span>`}</button>`);
+      bts.push(`<button aria-pressed="${atual.grupo === p.grupo && atual.nome === p.nome}" data-g="${p.grupo}" data-n="${p.nome}">${p.nome === "PPO fatorado" ? "PPO" : p.nome}${p.grupo === "regras" ? "" : ` <span class="ver" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo}</span>`}</button>`);
     });
     $(id).innerHTML = bts.join("");
     $(id).querySelectorAll("button").forEach(b => b.onclick = () => {

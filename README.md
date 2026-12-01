@@ -4,7 +4,7 @@ Uma estufa com dois canteiros (milho e feijão), simulada como ambiente Gymnasiu
 
 Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computação, UFU).
 
-**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três climas de teste (seca, médio e chuvoso), com as regras fixas, os agentes da versão 1 (DQN, PPO, PPO fatorado) e os da versão 2 (DQN, PPO, PPO fatorado), hora a hora, e uma tabela com todos os experimentos.
+**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três secas de teste (16, 19 e 21 dias), hora a hora, com duas regras fixas (termostato e no limite) e os agentes das versões 1 e 2: DQN, PPO de 36 ações e PPO fatorado.
 
 ## Como rodar
 
@@ -77,7 +77,7 @@ agent-dedoverde/
 │       ├── 04_ppo_v2.ipynb
 │       └── 04_ppo_v2_fatorado.ipynb   # PPO v2 com ator fatorado (4 cabeças)
 ├── scripts/
-│   ├── gerar_episodios.py     # roda 3 climas (1 seca, 22 médio, 36 chuvoso) com todas as políticas e grava o JSON
+│   ├── gerar_episodios.py     # roda 3 secas (22: 16 dias, 59: 19 dias, 1: 21 dias) com as políticas da página e grava o JSON
 │   ├── montar_pagina.py       # põe o JSON dentro do modelo da página
 │   └── medir_recompensas.py   # estudo das recompensas candidatas (origem da versão 2)
 ├── resultados/

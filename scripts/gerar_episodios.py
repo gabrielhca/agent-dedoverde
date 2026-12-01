@@ -1,12 +1,12 @@
 """Gera os episódios hora a hora da página animada: três climas de teste, todas as políticas.
 
-Climas (sementes do teste, 0–99):
-  1  — ruim: a seca de 21 dias (chove perto do dia 3 e só volta no dia 24);
-  22 — médio: chuva perto da mediana dos 100 climas, com uma estiagem longa no meio;
-  36 — otimista: o clima mais chuvoso do teste.
+Climas (sementes do teste, 0–99), três secas de duração crescente:
+  22 — seca de 16 dias (do dia 4 ao dia 20);
+  59 — seca de 19 dias (do dia 8 ao dia 27);
+  1  — seca de 21 dias (chove perto do dia 3 e só volta no dia 24).
 
 Políticas:
-  regras fixas (ambiente v2): termostato, racionamento, no limite;
+  regras fixas (ambiente v2): termostato, no limite;
   versão 1 (ambiente v1): DQN v1, PPO v1, PPO fatorado;
   versão 2 (ambiente v2): DQN v2, PPO v2, PPO fatorado.
 
@@ -48,14 +48,15 @@ from estufa import (  # noqa: E402
 )
 
 CLIMAS = [
+    (22, "leve", "Seca de 16 dias",
+     "Não chove do dia 4 ao dia 20. Quem rega sem olhar o tanque (o termostato e o DQN v1) perde as duas culturas; "
+     "os PPO e o DQN v2 chegam à colheita com as duas."),
+    (59, "médio", "Seca de 19 dias",
+     "Não chove do dia 8 ao dia 27, a seca chega perto da colheita. Entre os agentes, só o PPO v2 de 36 ações chega com as duas culturas "
+     "e o PPO v1 salva o feijão; os dois PPO fatorados perdem as duas."),
     (1, "ruim", "Seca de 21 dias",
      "Chove perto do dia 3 e só volta a chover no dia 24. Nenhuma política, nem as regras fixas, "
      "chega à colheita com as duas culturas."),
-    (22, "médio", "Clima médio",
-     "Chuva perto da mediana dos 100 climas de teste, mas com uma estiagem longa no meio do mês. "
-     "Quem gasta água sem olhar o tanque perde as plantas; quem raciona chega à colheita."),
-    (36, "otimista", "Mês chuvoso",
-     "O clima mais chuvoso do teste: o tanque quase nunca esvazia. Aqui quase todas as políticas colhem."),
 ]
 N_TESTE = 100
 SEMENTE_SORTEIO = 0  # a mesma dos notebooks de PPO
@@ -208,9 +209,6 @@ def main():
         ("termostato", "Termostato", "regras", 2, None, None,
          "Regra fixa: mira 26 °C e rega quando a umidade chega perto do limite de baixo da faixa ideal. "
          "Não olha o tanque nem a previsão.", env2, pol_regra(politica_termostato)),
-        ("racionamento", "Racionamento", "regras", 2, None, None,
-         "Regra fixa: rega com conforto (como o termostato) quando o tanque passa de 700 L ou a previsão "
-         "passa de 0,5; senão, rega só no limite. Usa só o que o agente vê.", env2, pol_regra(politica_racionamento)),
         ("limite", "No limite", "regras", 2, None, None,
          "Regra fixa: rega só quando a umidade chega a 4 pontos da borda crítica. Gasta pouca água, "
          "mas deixa as plantas em estresse quase o tempo todo.", env2, pol_regra(politica_limite)),
