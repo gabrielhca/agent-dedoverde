@@ -6,6 +6,10 @@
 <title>Estufa Inteligente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script>
+// aplica o tema salvo antes de desenhar, para a página não piscar
+if (localStorage.getItem("tema") === "claro") document.documentElement.dataset.tema = "claro";
+</script>
 <style>
 /* Painel de supervisão escuro: a estufa no centro, leituras dos sensores à esquerda,
    o que acontece (e o que a rede pensa) à direita, atuadores embaixo da cena,
@@ -13,18 +17,28 @@
    Escolhe-se o clima (secas de 16, 19 e 21 dias) e a política (termostato, no limite, DQN, PPO). */
 :root{color-scheme:dark;
   --bg:#0b1310;--bg2:#0f1915;--card:#131e1a;--card2:#18251f;--line:#24332c;--ink:#e6eee9;--mut:#8ea39a;--mut2:#5f746b;
-  --verde:#5bbf82;--verde-esc:#2f7a4f;--milho:#e3a53a;--feijao:#6cc48a;--agua:#4b9fe6;--fogo:#ec7a3c;--alerta:#e0603a;--sombra:rgba(0,0,0,.35)}
+  --verde:#5bbf82;--verde-esc:#2f7a4f;--milho:#e3a53a;--feijao:#6cc48a;--agua:#4b9fe6;--fogo:#ec7a3c;--alerta:#e0603a;--sombra:rgba(0,0,0,.35);
+  --brilho:#173024;--trilho:#1f2c27;--ic:#1b2823;--trilha:#2a3a33;--qbar:#3c5148;--sel:#1d3a2b;--sel-borda:#2f5a42;
+  --neg:#f3a98a;--frio:#7fbaf0;--rega-ink:#9cccf5;--play-ink:#08130d;--relevo:rgba(255,255,255,.03)}
+/* tema claro: mesmas variáveis, outros valores (a cena da estufa não muda) */
+:root[data-tema=claro]{color-scheme:light;
+  --bg:#eef3ef;--bg2:#e4ebe6;--card:#ffffff;--card2:#f3f7f4;--line:#d3ded7;--ink:#14231c;--mut:#4f6359;--mut2:#7b8d84;
+  --verde:#2e8a55;--verde-esc:#2f7a4f;--feijao:#3f9e60;--sombra:rgba(20,40,30,.12);
+  --brilho:#d4ebdc;--trilho:#e1e9e4;--ic:#e7eee9;--trilha:#cfdad3;--qbar:#b5c4bb;--sel:#d6eddf;--sel-borda:#9fcdb1;
+  --neg:#c4502a;--frio:#2f78c0;--rega-ink:#1f69ad;--play-ink:#ffffff;--relevo:rgba(255,255,255,.6)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#173024 0%,transparent 60%),var(--bg);color:var(--ink);
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,var(--brilho) 0%,transparent 60%),var(--bg);color:var(--ink);
   font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;min-height:100vh}
 h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
 .wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,2.4vw,32px)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px var(--sombra)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 0 var(--relevo) inset,0 12px 32px -16px var(--sombra)}
 
 /* topo: folhas + título; embaixo, o clima e a política */
 header{margin-bottom:16px}
 .marca{display:flex;align-items:center;gap:12px}
 .marca svg{flex:none}
+.tema{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;font:600 14px "Source Sans 3",sans-serif;min-height:36px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);cursor:pointer}
+.tema:hover{color:var(--ink)}
 .climarow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
 h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .sub{color:var(--mut);margin:4px 0 0;font-size:16px;max-width:80ch}
@@ -36,7 +50,7 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
 .seg button{flex:none;font:600 14.5px "Source Sans 3",sans-serif;border:0;background:transparent;color:var(--mut);min-height:36px;padding:0 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .seg button:hover:not(:disabled){color:var(--ink)}
-.seg button[aria-pressed=true]{background:#1d3a2b;color:var(--ink);box-shadow:0 0 0 1px #2f5a42 inset}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--ink);box-shadow:0 0 0 1px var(--sel-borda) inset}
 .seg button:disabled{opacity:.35;cursor:default}
 .seg .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 
@@ -56,7 +70,7 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .big{font:700 30px Outfit,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .small{color:var(--mut);font-size:14px;white-space:nowrap}
 .small b{color:var(--ink);font-weight:600}
-.escala{position:relative;height:8px;border-radius:4px;background:#1f2c27;margin:12px 0 6px}
+.escala{position:relative;height:8px;border-radius:4px;background:var(--trilho);margin:12px 0 6px}
 .escala .faixa{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--verde) 40%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--verde) 60%,transparent) inset}
 .escala .crit{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--alerta) 35%,transparent)}
 .escala .crit.l{left:0;border-radius:4px 0 0 4px}.escala .crit.r{right:0;border-radius:0 4px 4px 0}
@@ -65,18 +79,18 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .escala-leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut2)}
 .atus{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
 .atu{display:grid;grid-template-columns:28px minmax(0,1fr) auto 5.6em;gap:10px;align-items:center;margin-top:8px;font-size:14px}
-.atu .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#1b2823;color:var(--mut2);transition:background .2s,color .2s}
+.atu .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--ic);color:var(--mut2);transition:background .2s,color .2s}
 .atu .ic.on{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .atu .nm{color:var(--mut);font-weight:600}
 .atu .val{font:600 14px Outfit,sans-serif;text-align:right;white-space:nowrap}
-.barras{display:flex;gap:3px}.barras i{width:16px;height:6px;border-radius:3px;background:#24332c}.barras i.on{background:var(--c)}
+.barras{display:flex;gap:3px}.barras i{width:16px;height:6px;border-radius:3px;background:var(--line)}.barras i.on{background:var(--c)}
 .mrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px}
 .mrow .nm{display:inline-flex;align-items:center;gap:7px;font-weight:600}
 .mrow .nm i{width:10px;height:10px;border-radius:3px}
 .mrow b{font:700 22px Outfit,sans-serif;font-variant-numeric:tabular-nums}
 .mrow b.morto{font-size:15px;color:var(--alerta)}
-.rega{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--agua) 22%,transparent);color:#9cccf5;white-space:nowrap}
-.rega.seco{background:color-mix(in srgb,var(--alerta) 22%,transparent);color:#f3a98a}
+.rega{font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--agua) 22%,transparent);color:var(--rega-ink);white-space:nowrap}
+.rega.seco{background:color-mix(in srgb,var(--alerta) 22%,transparent);color:var(--neg)}
 .mrow .dir{display:inline-flex;align-items:center;gap:8px}
 .mrow .nm{white-space:nowrap}.mrow .nm small{font-size:12px;font-weight:400;color:var(--mut2)}
 .lab.bloco{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
@@ -88,13 +102,13 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);margin-top:auto}
 .ctrl button{font:600 15px "Source Sans 3",sans-serif;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}
 .ctrl button:hover{border-color:var(--mut2)}
-#play{background:var(--verde);border-color:var(--verde);color:#08130d;min-width:7.2em}
+#play{background:var(--verde);border-color:var(--verde);color:var(--play-ink);min-width:7.2em}
 #play:hover{filter:brightness(1.08)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-offset:2px}
 .ctrl input[type=range]{flex:1 1 200px;height:42px;margin:0 4px;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
-.ctrl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--verde) var(--p),#2a3a33 var(--p))}
+.ctrl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--verde) var(--p),var(--trilha) var(--p))}
 .ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:var(--ink);border:4px solid var(--verde)}
-.ctrl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#2a3a33}
+.ctrl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--trilha)}
 .ctrl input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--verde)}
 .ctrl input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:4px solid var(--verde)}
 .relogio{font:600 15px Outfit,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -118,10 +132,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .nums div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:12.5px;color:var(--mut)}
 .nums strong{display:block;font:700 19px Outfit,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nums strong.neg{color:#f3a98a}
+.nums strong.neg{color:var(--neg)}
 .rede h3{font-size:16px;margin-bottom:8px}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) 60px 3.4em;gap:8px;align-items:center;font-size:13px;margin:4px 0;color:var(--mut)}
-.qbar{height:8px;border-radius:4px;background:#1f2c27;position:relative}.qbar i{display:block;height:100%;border-radius:4px;background:#3c5148}
+.qbar{height:8px;border-radius:4px;background:var(--trilho);position:relative}.qbar i{display:block;height:100%;border-radius:4px;background:var(--qbar)}
 .qrow.best{color:var(--ink);font-weight:600}.qrow.best .qbar i{background:var(--verde)}
 .qrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mut2);margin:8px 0 0;line-height:1.4}
@@ -151,6 +165,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
     <div class="marca">
       <svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44C24 30 26 20 38 10c4 12-2 24-14 26" fill="#5bbf82"/><path d="M24 44C24 32 21 22 9 15c-3 11 3 21 15 23" fill="#2f8a4a"/><path d="M24 44V30" stroke="#0b1310" stroke-width="2"/></svg>
       <h1>Estufa Inteligente</h1>
+      <button class="tema" id="tema" type="button"></button>
     </div>
     <div class="climarow">
       <div class="seg" id="climas" role="group" aria-label="Clima"></div>
@@ -359,10 +374,10 @@ function cena() {
 /* ---------- cartões: temperatura (com aquecedor e ventilação) e umidade (com irrigação) ---------- */
 function sensores() {
   const T = v(i, "T_in"), Te = v(i, "T_ext"), okT = T >= 24 && T <= 28;
-  $("tIn").textContent = fmt(T) + " °C"; $("tIn").style.color = okT ? "var(--verde)" : T < 24 ? "#7fbaf0" : "var(--fogo)";
+  $("tIn").textContent = fmt(T) + " °C"; $("tIn").style.color = okT ? "var(--verde)" : T < 24 ? "var(--frio)" : "var(--fogo)";
   $("tOut").textContent = fmt(Te) + " °C";
   const p = t => clamp(t / 40) * 100;
-  $("tEsc").innerHTML = `<span class="faixa" style="left:${p(24)}%;width:${p(28) - p(24)}%"></span><i class="mk fora" style="left:${p(Te)}%" title="lá fora"></i><i class="mk" style="left:${p(T)}%;background:${okT ? "var(--verde)" : T < 24 ? "#7fbaf0" : "var(--fogo)"}" title="dentro"></i>`;
+  $("tEsc").innerHTML = `<span class="faixa" style="left:${p(24)}%;width:${p(28) - p(24)}%"></span><i class="mk fora" style="left:${p(Te)}%" title="lá fora"></i><i class="mk" style="left:${p(T)}%;background:${okT ? "var(--verde)" : T < 24 ? "var(--frio)" : "var(--fogo)"}" title="dentro"></i>`;
   const tq = v(i, "tanque");
   $("umid").innerHTML = [0, 1].map(k => {
     const c = C[k], M = v(i, col("", k, "M")), viva = v(i, col("", k, "viva")), rega = viva && v(i, col("", k, "irr"));
@@ -406,7 +421,7 @@ function legenda() {
   $("cap").innerHTML = L.map(([c, t]) => `<li class="${c}">${t}</li>`).join("");
   const reg = [0, 1].filter(k => v(i, col("", k, "irr")) && v(i, col("", k, "viva"))).map(k => NOME[k].toLowerCase());
   const semAgua = reg.length && v(i, "tanque") <= 0;
-  $("dec").innerHTML = `${reg.length ? "Regar " + reg.join(" e ") + (semAgua ? " <span style='color:#f3a98a'>(tanque vazio, nada sai)</span>" : "") : "Não regar"} · aquecedor ${NIV[nivel(v(i, "aquec"))]} · ventilação ${NIV[nivel(v(i, "vent"))]}`;
+  $("dec").innerHTML = `${reg.length ? "Regar " + reg.join(" e ") + (semAgua ? " <span style='color:var(--neg)'>(tanque vazio, nada sai)</span>" : "") : "Não regar"} · aquecedor ${NIV[nivel(v(i, "aquec"))]} · ventilação ${NIV[nivel(v(i, "vent"))]}`;
   const ant = i > 0 ? linha(i - 1) : null, ev = [];
   if (ant) [0, 1].forEach(k => { const c = col("", k, "viva"); if (ant[ix[c]] && !v(i, c)) ev.push(`O ${NOME[k].toLowerCase()} morreu: passou do limite crítico. Custa −${fmt(P.pen_morte, 0)} nesta hora.`); });
   const fim = i === E.h.length - 1;
@@ -460,7 +475,7 @@ function linhaTempo() {
   });
   const passo = W < 520 ? 10 : 5;
   for (let d = 0; d <= 30; d += passo) s += `<text x="${X(d * 24)}" y="${H - 6}" font-size="12.5" text-anchor="middle" fill="currentColor" opacity=".8">${d === 0 ? "dia 0" : d}</text>`;
-  s += `<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="${Y(0) + 4}" stroke="#e6eee9" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(0) + 4}" r="4" fill="#e6eee9"/>`;
+  s += `<line x1="${X(i)}" x2="${X(i)}" y1="2" y2="${Y(0) + 4}" style="stroke:var(--ink)" stroke-width="2"/><circle cx="${X(i)}" cy="${Y(0) + 4}" r="4" style="fill:var(--ink)"/>`;
   sv.innerHTML = s;
 }
 new ResizeObserver(linhaTempo).observe(sv);
@@ -497,6 +512,19 @@ document.addEventListener("keydown", e => {
   if (e.key === " ") { e.preventDefault(); tocando ? parar() : tocar(); }
   else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); parar(); ir(clamp(i + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 24 : 1), 0, EP().h.length - 1)); }
 });
+/* ---------- tema claro / escuro ---------- */
+function rotuloTema() {
+  const claro = document.documentElement.dataset.tema === "claro";
+  $("tema").textContent = claro ? "☾ Tema escuro" : "☀ Tema claro";
+  $("tema").setAttribute("aria-label", claro ? "Mudar para o tema escuro" : "Mudar para o tema claro");
+}
+$("tema").onclick = () => {
+  const claro = document.documentElement.dataset.tema !== "claro";
+  if (claro) document.documentElement.dataset.tema = "claro"; else delete document.documentElement.dataset.tema;
+  localStorage.setItem("tema", claro ? "claro" : "escuro");
+  rotuloTema();
+};
+rotuloTema();
 botoes(); preparar();
 }
 </script>
