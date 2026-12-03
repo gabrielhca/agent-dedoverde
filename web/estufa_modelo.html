@@ -108,7 +108,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
 .painel h2{font-size:17px}
 .pol{margin:4px 0 12px;font-size:13.5px;color:var(--mut);line-height:1.4}
 .pol b{color:var(--ink)}
-.tag{display:inline-block;font:700 11px "Source Sans 3",sans-serif;letter-spacing:.04em;padding:0 7px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);vertical-align:1px;white-space:nowrap}
 .cap{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .cap li{padding:1px 0 1px 11px;border-left:3px solid var(--line);font-size:14px;line-height:1.4}
 .cap li.ok{border-color:var(--verde)}.cap li.ruim{border-color:var(--alerta)}.cap li.info{border-color:var(--agua)}
@@ -248,7 +247,6 @@ const M_ = () => META[pid];
 const linha = k => EP().h[k];
 const v = (k, c) => linha(k)[ix[c]];
 const col = (c, k, base) => base + (k ? "_caupi" : "_milho");
-const tagGrupo = p => `<span class="tag" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo === "regras" ? "regra fixa" : p.grupo}</span>`;
 
 function hora(t) { const h = t - 1; return {dia: Math.floor(h / 24) + 1, hh: h % 24}; }
 
@@ -398,7 +396,7 @@ function estadoUmid(M, k) {
 
 function legenda() {
   const L = [], E = EP(), P = M_();
-  $("pol").innerHTML = `${tagGrupo(P)} <b>${P.nome}:</b> ${P.desc}`;
+  $("pol").innerHTML = `<b>${P.nome}:</b> ${P.desc}`;
   const sol = v(i, "sol"), chuva = v(i, "chuva"), prev = v(i, "prev");
   const ceu = chuva > 0 ? `chovendo ${fmt(chuva)} mm/h: enche o tanque` : sol > 0.6 ? "sol forte: aquece a estufa e seca a terra" : sol > 0.05 ? "sol fraco" : "noite: a estufa esfria";
   const pv = prev > 0.5 ? "chuva provável nas próximas 48 h" : prev < 0.2 ? "quase nada de chuva nas próximas 48 h" : "talvez chova nas próximas 48 h";
@@ -416,7 +414,7 @@ function legenda() {
   const semAgua = reg.length && v(i, "tanque") <= 0;
   $("dec").innerHTML = `${reg.length ? "Regar " + reg.join(" e ") + (semAgua ? " <span style='color:#f3a98a'>(tanque vazio, nada sai)</span>" : "") : "Não regar"} · aquecedor ${NIV[nivel(v(i, "aquec"))]} · ventilação ${NIV[nivel(v(i, "vent"))]}`;
   const ant = i > 0 ? linha(i - 1) : null, ev = [];
-  if (ant) [0, 1].forEach(k => { const c = col("", k, "viva"); if (ant[ix[c]] && !v(i, c)) ev.push(`O ${NOME[k].toLowerCase()} morreu: passou do limite crítico. Custa −${fmt(P.pen_morte, 0)} nesta hora (versão ${P.versao}).`); });
+  if (ant) [0, 1].forEach(k => { const c = col("", k, "viva"); if (ant[ix[c]] && !v(i, c)) ev.push(`O ${NOME[k].toLowerCase()} morreu: passou do limite crítico. Custa −${fmt(P.pen_morte, 0)} nesta hora.`); });
   const fim = i === E.h.length - 1;
   let bom = false;
   if (fim) {
