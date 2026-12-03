@@ -22,7 +22,7 @@ h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.1}
 .wrap{max-width:1500px;margin:0 auto;padding:clamp(16px,2.4vw,32px)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px var(--sombra)}
 
-/* topo: folhas + título; embaixo, o clima */
+/* topo: folhas + título; embaixo, o clima e a política */
 header{margin-bottom:16px}
 .marca{display:flex;align-items:center;gap:12px}
 .marca svg{flex:none}
@@ -33,19 +33,13 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .fatos span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
 .fatos b{color:var(--ink);font-weight:600}
 
-/* barra de escolhas: clima e política */
-.barra{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px 14px;padding:8px 14px;margin-bottom:18px;border-radius:18px}
-.campo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-.barra .seg{padding:2px}.barra .seg button{min-height:30px}
-.rot{font:600 12px "Source Sans 3",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);white-space:nowrap}
+/* seletores de clima e política */
 .seg{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
 .seg button{flex:none;font:600 14.5px "Source Sans 3",sans-serif;border:0;background:transparent;color:var(--mut);min-height:36px;padding:0 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .seg button:hover:not(:disabled){color:var(--ink)}
 .seg button[aria-pressed=true]{background:#1d3a2b;color:var(--ink);box-shadow:0 0 0 1px #2f5a42 inset}
 .seg button:disabled{opacity:.35;cursor:default}
 .seg .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.seg .ver{font:700 11px "Source Sans 3",sans-serif;letter-spacing:.04em;padding:0 6px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
-.seg .div{width:1px;align-self:stretch;margin:5px 4px;background:var(--line)}
 
 /* grade: sensores | cena + linha do tempo | o que acontece + o que a rede pensa */
 .grid{display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr) 340px;
@@ -153,9 +147,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
   .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"centro" "stats" "side" "chart"}
   .stats{flex-direction:column}
 }
-@media(max-width:560px){
-  .barra{grid-template-columns:minmax(0,1fr);gap:4px}.barra .rot:not(:first-child){margin-top:6px}
-}
 @media(prefers-reduced-motion:reduce){.gira,.drop{animation:none!important}}
 </style>
 </head>
@@ -170,14 +161,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
       <div class="seg" id="climas" role="group" aria-label="Clima"></div>
       <div class="fatos" id="fatos"></div>
     </div>
+    <div class="climarow">
+      <div class="seg" id="politicas" role="group" aria-label="Política que controla a estufa"></div>
+    </div>
   </header>
-
-  <nav class="card barra" aria-label="Política que controla a estufa">
-    <span class="rot">Regras fixas</span><div class="campo"><div class="seg" id="polRegras" role="group" aria-label="Regras fixas"></div></div>
-    <span class="rot">DQN</span><div class="campo"><div class="seg" id="polDqn" role="group" aria-label="DQN"></div></div>
-    <span class="rot">PPO, 36 ações</span><div class="campo"><div class="seg" id="polPpo" role="group" aria-label="PPO, 36 ações"></div></div>
-    <span class="rot">PPO fatorado</span><div class="campo"><div class="seg" id="polFat" role="group" aria-label="PPO fatorado"></div></div>
-  </nav>
 
   <div class="grid">
     <aside class="stats" aria-label="Sensores e atuadores">
@@ -273,21 +260,9 @@ function escolher(novo) {
 function botoes() {
   $("climas").innerHTML = DADOS.climas.map((c, k) => `<button aria-pressed="${k === cl}" data-k="${k}" style="--c:${NIVEL_COR[c.nivel]}" title="clima ${c.nivel}"><span class="dot"></span>${c.titulo}</button>`).join("");
   $("climas").querySelectorAll("button").forEach(b => b.onclick = () => { cl = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
-  // política: quatro linhas (regras fixas, DQN, PPO de 36 ações, PPO fatorado), uma dupla v1/v2 em cada agente
-  const atual = M_();
-  const linhaDe = p => p.grupo === "regras" ? "polRegras" : p.nome === "DQN" ? "polDqn" : p.nome === "PPO fatorado" ? "polFat" : "polPpo";
-  ["polRegras", "polDqn", "polPpo", "polFat"].forEach(id => {
-    const vistos = new Set(), bts = [];
-    DADOS.politicas.filter(p => linhaDe(p) === id).forEach(p => {
-      const k = p.grupo + "|" + p.nome; if (vistos.has(k)) return; vistos.add(k);
-      bts.push(`<button aria-pressed="${atual.grupo === p.grupo && atual.nome === p.nome}" data-g="${p.grupo}" data-n="${p.nome}">${p.nome === "PPO fatorado" ? "PPO" : p.nome}${p.grupo === "regras" ? "" : ` <span class="ver" style="--c:${COR_GRUPO[p.grupo]}">${p.grupo}</span>`}</button>`);
-    });
-    $(id).innerHTML = bts.join("");
-    $(id).querySelectorAll("button").forEach(b => b.onclick = () => {
-      const op = DADOS.politicas.filter(p => p.grupo === b.dataset.g && p.nome === b.dataset.n);
-      escolher(op[0].id);
-    });
-  });
+  // política: uma linha só (termostato, no limite, DQN, PPO)
+  $("politicas").innerHTML = DADOS.politicas.map(p => `<button aria-pressed="${p.id === pid}" data-id="${p.id}">${p.nome}</button>`).join("");
+  $("politicas").querySelectorAll("button").forEach(b => b.onclick = () => escolher(b.dataset.id));
   const c = DADOS.climas[cl];
   $("climas").title = c.desc;
   $("fatos").innerHTML = `<span>clima de teste <b>nº ${c.seed}</b></span><span>maior estiagem <b>${fmt(c.estiagem)} dias</b></span>`;
