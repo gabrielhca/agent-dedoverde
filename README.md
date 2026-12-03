@@ -4,7 +4,7 @@ Uma estufa com dois canteiros (milho e feijão), simulada como ambiente Gymnasiu
 
 Trabalho da disciplina GBC063 – Inteligência Artificial (Faculdade de Computação, UFU).
 
-**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três secas de teste (16, 19 e 21 dias), hora a hora, com duas regras fixas (termostato e no limite) e os agentes das versões 1 e 2: DQN, PPO de 36 ações e PPO fatorado.
+**Página animada:** https://gabrielhca.github.io/agent-dedoverde/estufa/ — três secas de teste (16, 19 e 21 dias), hora a hora, com duas regras fixas (termostato e no limite) e dois agentes (DQN e PPO), com tema claro e escuro.
 
 ## Como rodar
 
