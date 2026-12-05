@@ -137,8 +137,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--agua);outline-o
 .rede h3{font-size:16px;margin-bottom:8px}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) 60px 3.4em;gap:8px;align-items:center;font-size:13px;margin:4px 0;color:var(--mut)}
 .qbar{height:8px;border-radius:4px;background:var(--trilho);position:relative}.qbar i{display:block;height:100%;border-radius:4px;background:var(--qbar)}
+.qbar.meio::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mut2)}
 .qrow.best{color:var(--ink);font-weight:600}.qrow.best .qbar i{background:var(--verde)}
 .qrow span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.dist{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--trilho)}
+.dist i{display:block;height:100%}
 .note{font-size:13px;color:var(--mut2);margin:8px 0 0;line-height:1.4}
 
 /* linha do tempo */
@@ -455,13 +458,23 @@ function painelQ() {
   const P = M_(), pen = EP().pensa;
   if (!P.tipo) { $("q").innerHTML = `<h3>O que a rede pensa</h3><p class="note" style="margin-top:0">${P.nome} é uma regra fixa escrita à mão: não tem rede. Escolha um DQN ou um PPO acima para ver, hora a hora, o que o agente considerou antes de decidir.</p>`; return; }
   const x = pen[i], a = acaoAtual();
-  const lo = x[0], top = [1, 3, 5, 7, 9].map(k => [x[k], x[k + 1]]), hi = top[0][1];
-  const ehQ = P.tipo === "q", amp = ehQ ? ((hi - lo) || 1) : 1;
-  const linhaA = ([b, val]) => `<div class="qrow ${b === a ? "best" : ""}"><span>${rotulo(b)}</span><span class="qbar"><i style="width:${Math.max(4, 100 * (ehQ ? (val - lo) / amp : val))}%"></i></span><span>${ehQ ? fmt(val) : fmt(100 * val, 0) + "%"}</span></div>`;
-  let h = `<h3>${ehQ ? "O que a rede pensa" : "O que o ator prefere"} <span style="color:var(--mut2);font-weight:500">· top 5 de 36</span></h3>` + top.map(linhaA).join("");
-  h += ehQ ? `<p class="note">Q̂ = quanto a rede espera ganhar (descontado) se fizer a ação agora. A destacada é a escolhida. Barras medidas a partir da pior ação (${fmt(lo)}).</p>`
-           : `<p class="note">Chance que o ator dá a cada um dos 36 pacotes. O PPO pega sempre o mais provável (o destacado).</p>`;
-  $("q").innerHTML = h;
+  if (P.tipo === "q" || P.tipo === "p") {
+    const lo = x[0], top = [1, 3, 5, 7, 9].map(k => [x[k], x[k + 1]]), hi = top[0][1];
+    const ehQ = P.tipo === "q", amp = ehQ ? ((hi - lo) || 1) : 1;
+    const linhaA = ([b, val]) => `<div class="qrow ${b === a ? "best" : ""}"><span>${rotulo(b)}</span><span class="qbar"><i style="width:${Math.max(4, 100 * (ehQ ? (val - lo) / amp : val))}%"></i></span><span>${ehQ ? fmt(val) : fmt(100 * val, 0) + "%"}</span></div>`;
+    let h = `<h3>${ehQ ? "O que a rede pensa" : "O que o ator prefere"} <span style="color:var(--mut2);font-weight:500">· top 5 de 36</span></h3>` + top.map(linhaA).join("");
+    h += ehQ ? `<p class="note">Q̂ = quanto a rede espera ganhar (descontado) se fizer a ação agora. A destacada é a escolhida. Barras medidas a partir da pior ação (${fmt(lo)}).</p>`
+             : `<p class="note">Chance que o ator dá a cada um dos 36 pacotes. O PPO pega sempre o mais provável (o destacado).</p>`;
+    $("q").innerHTML = h; return;
+  }
+  // ator fatorado: quatro decisões
+  const [pm, pc, a0, a1, a2, v0, v1, v2] = x;
+  const irr = (nm, p, regou) => `<div class="qrow ${regou ? "best" : ""}"><span>regar ${nm}</span><span class="qbar meio"><i style="width:${Math.max(3, 100 * p)}%"></i></span><span>${fmt(100 * p, 0)}%</span></div>`;
+  const tres = (nm, ps, cor, esc) => `<div class="qrow"><span>${nm}: <b style="color:var(--ink)">${["0", "50", "100"][esc]}%</b></span><span class="dist">${ps.map((p, k) => `<i style="width:${100 * p}%;background:${cor};opacity:${[.35, .65, 1][k]}"></i>`).join("")}</span><span>${fmt(100 * ps[esc], 0)}%</span></div>`;
+  $("q").innerHTML = `<h3>O que o ator decide <span style="color:var(--mut2);font-weight:500">· 4 decisões separadas</span></h3>`
+    + irr("milho", pm, v(i, "irr_milho")) + irr("feijão", pc, v(i, "irr_caupi"))
+    + tres("aquecedor", [a0, a1, a2], "var(--fogo)", nivel(v(i, "aquec"))) + tres("ventilação", [v0, v1, v2], "var(--frio)", nivel(v(i, "vent")))
+    + `<p class="note">Cada decisão tem a sua chance, e o PPO pega a mais provável de cada uma: só rega um canteiro se a chance passa de 50% (o risco na barra).</p>`;
 }
 
 /* ---------- linha do tempo ---------- */
