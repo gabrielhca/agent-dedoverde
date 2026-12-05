@@ -14,7 +14,7 @@ if (localStorage.getItem("tema") === "claro") document.documentElement.dataset.t
 /* Painel de supervisão escuro: a estufa no centro, leituras dos sensores à esquerda,
    o que acontece (e o que a rede pensa) à direita, atuadores embaixo da cena,
    e o episódio inteiro numa linha do tempo.
-   Escolhe-se o clima (secas de 16, 19 e 21 dias) e a política (termostato, no limite, DQN, PPO). */
+   Escolhe-se o clima (secas de 16, 19 e 21 dias) e a política (termostato, no limite, DQN, PPO de 36 ações, PPO fatorado; versões 1 e 2). */
 :root{color-scheme:dark;
   --bg:#0b1310;--bg2:#0f1915;--card:#131e1a;--card2:#18251f;--line:#24332c;--ink:#e6eee9;--mut:#8ea39a;--mut2:#5f746b;
   --verde:#5bbf82;--verde-esc:#2f7a4f;--milho:#e3a53a;--feijao:#6cc48a;--agua:#4b9fe6;--fogo:#ec7a3c;--alerta:#e0603a;--sombra:rgba(0,0,0,.35);
@@ -53,6 +53,7 @@ h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .seg button[aria-pressed=true]{background:var(--sel);color:var(--ink);box-shadow:0 0 0 1px var(--sel-borda) inset}
 .seg button:disabled{opacity:.35;cursor:default}
 .seg .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.seg .div{width:1px;align-self:stretch;margin:6px 4px;background:var(--line)}
 
 /* grade: sensores | cena + linha do tempo | o que acontece + o que a rede pensa */
 .grid{display:grid;gap:18px;grid-template-columns:280px minmax(0,1fr) 340px;
@@ -267,8 +268,13 @@ function escolher(novo) {
 function botoes() {
   $("climas").innerHTML = DADOS.climas.map((c, k) => `<button aria-pressed="${k === cl}" data-k="${k}" style="--c:${NIVEL_COR[c.nivel]}" title="clima ${c.nivel}"><span class="dot"></span>${c.titulo}</button>`).join("");
   $("climas").querySelectorAll("button").forEach(b => b.onclick = () => { cl = +b.dataset.k; i = 0; parar(); botoes(); preparar(); });
-  // política: uma linha só (termostato, no limite, DQN, PPO)
-  $("politicas").innerHTML = DADOS.politicas.map(p => `<button aria-pressed="${p.id === pid}" data-id="${p.id}">${p.nome}</button>`).join("");
+  // política: uma linha só, na ordem dos experimentos, com um traço entre as famílias
+  // (regras fixas | DQN | PPO de 36 ações | PPO fatorado)
+  const familia = p => p.grupo === "regras" ? "regras" : p.tipo;
+  const rotuloPol = p => p.grupo === "regras" ? p.nome : `${p.tipo === "pf" ? "Fatorado" : p.nome} v${p.versao}`;
+  $("politicas").innerHTML = DADOS.politicas.map((p, k) =>
+    (k && familia(p) !== familia(DADOS.politicas[k - 1]) ? `<span class="div" aria-hidden="true"></span>` : "")
+    + `<button aria-pressed="${p.id === pid}" data-id="${p.id}" title="${p.desc}">${rotuloPol(p)}</button>`).join("");
   $("politicas").querySelectorAll("button").forEach(b => b.onclick = () => escolher(b.dataset.id));
   const c = DADOS.climas[cl];
   $("climas").title = c.desc;
